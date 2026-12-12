@@ -1,7 +1,7 @@
 export const site = {
   name: 'Vincent Wren',
   tagline: 'Urban Planning · GIS & Spatial Analysis · Computer Science',
-  intro: 'I’m a computer science student at the University of Houston. I use maps, code, and fieldwork to study how cities shape everyday life.',
+  intro: 'I study computer science at the University of Houston and use maps, code, and fieldwork to explore how cities shape everyday life.',
   location: 'Houston, TX',
   email: 'wrenvin@gmail.com',
   resume: '/resume.pdf',

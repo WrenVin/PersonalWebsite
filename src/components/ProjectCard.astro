@@ -1,10 +1,10 @@
 ---
-import { selection, year } from "../data/portfolio";
+import { selection, topics, year } from "../data/portfolio";
 interface Props {
   item: (typeof selection)[number];
 }
 const { item } = Astro.props;
-const { project, crop, slug, cover, title, location, caption } = item;
+const { project, crop, slug, cover, caption } = item;
 ---
 
 <a href={"/projects/" + slug + "/"} class="tile">
@@ -12,17 +12,16 @@ const { project, crop, slug, cover, title, location, caption } = item;
     <img
       alt=""
       src={cover.startsWith("/") ? cover : "/images/projects/" + cover}
-      loading={
-        crop === "vision" || crop === "istanbul" || crop === "netherlands" ? "eager" : "lazy"
-      }
+      loading="eager"
     />
     {crop === "vision" && <img alt="" src="/maps/design.webp" />}
+    {crop === "vision" && <span class="attribution">© OpenStreetMap contributors</span>}
   </div>
   <div class="meta kicker">
-    <span>{location}</span>
+    <span>{topics[slug]}</span>
     <span>{year(project.date)}</span>
   </div>
-  <h3>{title}</h3>
+  <h3>{project.title}</h3>
   <p>{caption}</p>
 </a>
 <style>
@@ -30,6 +29,7 @@ const { project, crop, slug, cover, title, location, caption } = item;
     display: block;
   }
   .frame {
+    width: 100%;
     aspect-ratio: 1.6;
     position: relative;
     overflow: hidden;
@@ -55,13 +55,14 @@ const { project, crop, slug, cover, title, location, caption } = item;
     --scale: 1.25;
     --pos: 50% 56%;
   }
-  .midtown {
-    --scale: 1.2;
-    --pos: 50% 64%;
-  }
-  .netherlands {
-    --scale: 1.33;
-    --pos: 50% 50%;
+  .attribution {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    padding: 0.1rem 0.35rem;
+    font-size: 0.72rem;
+    background: #ffffffeb;
+    color: var(--ink);
   }
   .vision {
     --scale: 1.8;
@@ -73,13 +74,6 @@ const { project, crop, slug, cover, title, location, caption } = item;
   }
   .campus img {
     transform-origin: 50% 61%;
-  }
-  .istanbul {
-    --pos: 50% 98%;
-    --scale: 1.82;
-  }
-  .istanbul img {
-    transform-origin: 50% 73%;
   }
   .meta {
     display: flex;
@@ -103,6 +97,29 @@ const { project, crop, slug, cover, title, location, caption } = item;
   }
   .tile:is(:hover, :focus-visible) h3 {
     color: var(--red);
+  }
+  @media (min-width: 881px) {
+    .tile {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+  @media (min-width: 601px) and (max-width: 880px) {
+    .tile {
+      display: grid;
+      grid-template-columns: 40% 1fr;
+      column-gap: var(--gap);
+      align-content: start;
+    }
+    .frame {
+      grid-row: span 3;
+      align-self: start;
+    }
+    .meta {
+      margin-top: 0;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .frame img {

@@ -8,7 +8,7 @@ Run `npm ci`, then `npm run dev`. Use `npm run build` to generate the static sit
 
 - Use `src/data/site.ts` for contact information, the opening paragraph, experience, skills, publications, and education. The personal essay is in `src/pages/index.astro`.
 - Each entry in `src/data/projects.ts` creates a page and an index entry. Keep existing slugs to preserve links. Blank lines separate paragraphs. The first image appears alongside the lead. Additional images follow the text.
-- Choose the six homepage stories and short titles in `src/data/portfolio.ts`. The archive includes every entry and sorts by year.
+- Choose the three featured projects, captions, and cover images in `src/data/portfolio.ts`. Titles come from `src/data/projects.ts`. The archive includes every entry and sorts by year.
 - For a public ArcGIS item, set `webmapId` on a project with no images. The two projects with a `studyFigure` use local graphics and direct ArcGIS links because the embedded items prompted for sign-in during testing. Remove that field if public access is enabled and verified.
 - The Hovenring photograph is in `public/images/hovenring.webp`. The caption links to the original published essay. Bike share and grocery map images are from the research PDFs. The self-hosted font licenses are in `public/fonts/`.
 
