@@ -1,7 +1,7 @@
 export const site = {
   name: 'Vincent Wren',
   tagline: 'Urban Planning · GIS & Spatial Analysis · Computer Science',
-  intro: 'I study computer science at the University of Houston and use maps, code, and fieldwork to explore how cities shape everyday life.',
+  intro: 'I’m a computer science student at the University of Houston. My work explores how street design and public investment shape everyday travel.',
   location: 'Houston, TX',
   email: 'wrenvin@gmail.com',
   resume: '/resume.pdf',
@@ -105,9 +105,9 @@ export const experience: Experience[] = [
     dates: 'Sep 2026 – Present',
     location: 'Austin, TX (Remote)',
     notes: [
-      'Ranked Texas’s most dangerous roads statewide, a safety counterpart to TxDOT’s Top 100 Congested Roadways list.',
-      'Screened 2.76M crash records on 82,000 miles of road with HSM network screening, ranking 5,960 corridors by crash cost.',
-      'Automated 181 print-ready map pages, one for each Texas House and Senate district, with ArcGIS Pro and arcpy.',
+      'Developed a statewide road safety ranking so legislators could compare the cost of crashes with the cost of congestion.',
+      'Analyzed 2.76 million crashes across 82,000 miles of major roads and ranked 5,960 corridors by annual crash cost per mile.',
+      'Used ArcGIS Pro and ArcPy to automate production of 181 maps showing the highest-risk corridors in each Texas House and Senate district.',
       'Found that 10% of major-road miles carry 61% of the state’s traffic fatalities and serious injuries.',
       'Presented the findings to staff from 15 legislative offices at a Texas Capitol traffic safety briefing (Nov. 5, 2026).',
     ],
@@ -121,7 +121,7 @@ export const experience: Experience[] = [
       'Built and maintain the Houston Crash Data Dashboard with Council Member Panzarella’s office. The public can search 421,000+ crash records across 66,900 street segments by street, district, neighborhood, and travel mode.',
       'Quantified crash concentration: half of Houston’s traffic deaths and serious injuries occur on 2% of street-miles.',
       'Developed a proactive street-design risk model (negative binomial regression with computer-vision features from street imagery) that captured 51% of held-out severe crashes vs 46% for the City’s High Injury Network at matched mileage.',
-      'Identified roughly 300 miles of high-risk streets missing from the City’s official network.',
+      'Identified roughly 300 miles of streets outside Houston’s High Injury Network where the model indicated elevated crash risk.',
       'Sole author of a paper accepted for presentation at the TRB 2027 Annual Meeting.',
     ],
   },
@@ -168,9 +168,10 @@ export const leadership: Leadership[] = [
   },
   {
     org: 'No Higher No Wider I-10',
-    role: 'Website Manager',
+    role: 'Founding Member & Website Manager',
     dates: 'Feb 2024 – Present',
-    note: 'Build and maintain the advocacy website for a community effort opposing the I-10 freeway expansion in Houston.',
+    note: 'Collected letters with other coalition members in support of new public space over I-10 in Cottage Grove.',
+    link: { href: '/projects/no-higher-no-wider-i10/', label: 'About the campaign' },
   },
   {
     org: 'CodeCoogs',
@@ -182,7 +183,7 @@ export const leadership: Leadership[] = [
     org: 'BikeHouston',
     role: 'GearShifter Advocate & Volunteer',
     dates: 'Jan 2024 – Present',
-    note: 'Advocate for safer cycling infrastructure across Houston; helped build a data-visualization dashboard mapping cycling infrastructure and crashes.',
+    note: 'Cleared debris from bike lanes and helped build a dashboard that maps Houston’s cycling network and crashes.',
   },
   {
     org: 'Gehl',

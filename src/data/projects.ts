@@ -335,11 +335,13 @@ In the second portrait, Constellations of Civic Life, each star represents one s
   {
     slug: 'no-higher-no-wider-i10',
     title: 'No Higher No Wider I-10',
-    tool: 'Website Manager',
+    tool: 'Founding Member & Website Manager',
     date: 'Feb 2024 – Present',
     summary:
-      'A community website for Houstonians opposing the expansion of Interstate 10.',
-    description: `Since February 2024, I’ve built and maintained the campaign site, which covers the proposed expansion and its effects on nearby neighborhoods.`,
+      'A Houston coalition advocating for alternatives to widening Interstate 10.',
+    description: `In Cottage Grove, one proposal would build a deck over part of I-10. The space above the freeway could give neighbors a place to gather and a way to cross between parts of the neighborhood.
+
+As a founding member of the coalition, I helped collect dozens of letters in support of the proposal. My ongoing role is to maintain the campaign website, where residents can learn about the expansion plans and the alternatives.`,
     highlights: [
       'Maintain the advocacy website opposing I-10 freeway expansion.',
     ],
