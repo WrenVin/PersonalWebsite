@@ -1,0 +1,192 @@
+---
+import ProjectCard from "./ProjectCard.astro";
+import { selection, topics, year } from "../data/portfolio";
+import { projects } from "../data/projects";
+const archive = [...projects].sort((a, b) => Number(year(b.date)) - Number(year(a.date)));
+---
+
+<section id="work" class="group" aria-labelledby="work-heading">
+  <div class="section-head">
+    <h2 id="work-heading" tabindex="-1">
+      Selected work
+    </h2>
+    <nav aria-label="Project views">
+      <a href="#projects" class="view" id="index-link">
+        <svg
+          width="17"
+          height="15"
+          viewBox="0 0 17 15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M0 2h2m3 0h12M0 7.5h2m3 0h12M0 13h2m3 0h12" />
+        </svg>
+        All projects ({projects.length})
+      </a>
+      <a href="#work" id="gallery-link" class="view" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M0 0h6.7v6.7H0zm9.3 0H16v6.7H9.3zM0 9.3h6.7V16H0zm9.3 0H16V16H9.3z" />
+        </svg>
+        Selected work
+      </a>
+    </nav>
+  </div>
+  <div id="gallery">
+    {selection.map((item) => (
+      <ProjectCard item={item} />
+    ))}
+  </div>
+  <div id="projects">
+    {archive.map((project) => (
+      <a class="entry" href={"/projects/" + project.slug + "/"}>
+        <span class="kicker">{year(project.date)}</span>
+        <h3>{project.title}</h3>
+        <span class="category">{topics[project.slug] || project.tool}</span>
+      </a>
+    ))}
+  </div>
+</section>
+<script>
+  const section = document.getElementById("work")!;
+  const heading = document.getElementById("work-heading")!;
+  const views = [
+    { hash: "#work", panel: "gallery", name: "Selected work", control: "gallery-link" },
+    { hash: "#projects", panel: "projects", name: "All projects", control: "index-link" },
+  ].map((v) => ({
+    ...v,
+    element: document.getElementById(v.panel)!,
+    link: document.getElementById(v.control)!,
+  }));
+  function switchView() {
+    // Other page sections have their own anchors. Keep the current project view
+    // when jumping to one so the content above the anchor stays the same height.
+    if (
+      location.hash &&
+      !views.some((v) => v.hash === location.hash) &&
+      views.some((v) => v.element.hidden)
+    )
+      return;
+    const active = views.find((v) => v.hash === location.hash) ?? views[0];
+    for (const v of views) {
+      v.element.hidden = v !== active;
+      v.link.hidden = v === active;
+    }
+    heading.textContent = active.name;
+  }
+  for (const view of views) {
+    view.link.addEventListener("click", (e) => {
+      if (e.metaKey || e.altKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      history.pushState(null, "", view.hash);
+      switchView();
+      heading.focus({ preventScroll: true });
+      section.scrollIntoView();
+    });
+  }
+  window.addEventListener("hashchange", () => {
+    switchView();
+    if (views.some((v) => v.hash === location.hash)) section.scrollIntoView();
+  });
+  window.addEventListener("pageshow", switchView);
+  switchView();
+  if (location.hash === "#projects") {
+    const align = () => section.scrollIntoView({ behavior: "instant" });
+    if (document.readyState === "complete") align();
+    else window.addEventListener("load", align, { once: true });
+  }
+</script>
+<style>
+  #work {
+    padding-top: clamp(1.7rem, 2.55vw, 3rem);
+  }
+  #work-heading:focus {
+    outline: none;
+  }
+  .section-head {
+    align-items: center;
+    margin-bottom: clamp(1.3rem, 1.8vw, 2.2rem);
+  }
+  .section-head nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.2rem, 2vw, 2.5rem);
+    flex-wrap: wrap;
+  }
+  #projects {
+    scroll-margin-top: clamp(8rem, 10.5vw, 11rem);
+  }
+  .view:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.63rem;
+    font-size: 0.97rem;
+    font-weight: 500;
+    min-height: 2.75rem;
+  }
+  .view:hover,
+  .entry:hover {
+    color: var(--red);
+  }
+  #gallery:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(2.5rem, 4vw, 5rem) var(--gap);
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr 14rem;
+    align-items: center;
+    gap: var(--gap);
+    padding: 1.35rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .entry h3 {
+    font-size: clamp(1.55rem, 2.1vw, 2.25rem);
+    line-height: 1.18;
+  }
+  .category {
+    text-align: right;
+    font-size: 0.95rem;
+    color: var(--soft);
+  }
+  @media (max-width: 880px) {
+    #gallery:not([hidden]) {
+      grid-template-columns: 1fr 1fr;
+    }
+    .category {
+      display: none;
+    }
+    .entry {
+      grid-template-columns: 3.25rem 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    #gallery:not([hidden]) {
+      grid-template-columns: 1fr;
+    }
+    .entry {
+      grid-template-columns: 2.5rem 1fr;
+      gap: 0.65rem;
+    }
+    .entry h3 {
+      font-size: 1.4rem;
+    }
+    .view:not([hidden]) {
+      font-size: 0.9rem;
+      gap: 0.45rem;
+    }
+    .section-head {
+      margin-bottom: 1.05rem;
+    }
+  }
+  @media (max-width: 390px) {
+    .section-head h2 {
+      font-size: 1.85rem;
+    }
+    .view:not([hidden]) {
+      font-size: 0.82rem;
+    }
+  }
+</style>

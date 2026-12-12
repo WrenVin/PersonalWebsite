@@ -1,14 +1,7 @@
 export const site = {
   name: 'Vincent Wren',
   tagline: 'Urban Planning · GIS & Spatial Analysis · Computer Science',
-  // Short status line shown above the name in the hero.
-  status: 'Honors CS @ University of Houston · Houston, TX',
-  // Kept intentionally general, describing the work without overselling it.
-  intro:
-    'I’m an honors student at the University of Houston working toward a career in ' +
-    'urban planning, backed by a computer science degree. My current research is in ' +
-    'transportation safety: modeling crash risk from street design, and building the ' +
-    'public tools that show how cities decide which streets are dangerous.',
+  intro: 'I’m a computer science student at the University of Houston. I use maps, code, and fieldwork to study how cities shape everyday life.',
   location: 'Houston, TX',
   email: 'wrenvin@gmail.com',
   resume: '/resume.pdf',
@@ -125,7 +118,7 @@ export const experience: Experience[] = [
     dates: 'May 2026 – Aug 2026',
     location: 'Houston, TX',
     notes: [
-      'Built and maintain Vision Zero Houston, a public citywide traffic-safety dashboard making 421,000+ state crash records across 66,900 street segments explorable by street, district, neighborhood, and travel mode, with Council Member Panzarella’s office.',
+      'Built and maintain the Houston Crash Data Dashboard with Council Member Panzarella’s office. The public can search 421,000+ crash records across 66,900 street segments by street, district, neighborhood, and travel mode.',
       'Quantified crash concentration: half of Houston’s traffic deaths and serious injuries occur on 2% of street-miles.',
       'Developed a proactive street-design risk model (negative binomial regression with computer-vision features from street imagery) that captured 51% of held-out severe crashes vs 46% for the City’s High Injury Network at matched mileage.',
       'Identified roughly 300 miles of high-risk streets missing from the City’s official network.',

@@ -1,0 +1,356 @@
+---
+// Project coordinates onto the same north-up map used on the Houston Crash Data Dashboard page.
+// Label positions (tx, ty) are percentages, independent of the map anchors.
+const places = [
+  {
+    place: "I-10 corridor",
+    lon: -95.38745,
+    lat: 29.77663,
+    tx: 20,
+    ty: 19,
+    projects: [{ slug: "no-higher-no-wider-i10", title: "Advocacy" }],
+  },
+  {
+    place: "Downtown",
+    lon: -95.36487,
+    lat: 29.75692,
+    tx: 74,
+    ty: 26,
+    projects: [{ slug: "downtown-land-use", title: "Land use" }],
+  },
+  {
+    place: "Midtown",
+    lon: -95.37443,
+    lat: 29.75055,
+    tx: 19,
+    ty: 75,
+    projects: [{ slug: "midtown-complete-streets", title: "Street design" }],
+  },
+  {
+    place: "UH campus",
+    lon: -95.34229,
+    lat: 29.72007,
+    tx: 80,
+    ty: 65,
+    projects: [
+      { slug: "commute-civic-engagement", title: "Student commutes", short: "Commutes" },
+      { slug: "campus-bike-parking", title: "Bike parking" },
+    ],
+  },
+].map((p) => ({
+  ...p,
+  x: 480 + ((p.lon + 95.37) * 96400) / 15.6,
+  y: 350 + ((29.7567 - p.lat) * 110880) / 15.6,
+}));
+const studies = [
+  { slug: "vision-zero-houston", name: "Houston Crash Data Dashboard", area: "Citywide" },
+  { slug: "bikeshare-equity-siting", name: "Bike share station siting", area: "Houston" },
+  {
+    slug: "transit-equity-frequency",
+    name: "Access to frequent transit",
+    area: "METRO service area",
+  },
+  { slug: "amenity-equity", name: "Equitable access to everyday services", area: "Harris County" },
+];
+---
+
+<div class="local">
+  <figure class="locator">
+    <nav class="sheet" aria-label="Explore projects in Houston">
+      <img src="/maps/base.webp" width="1920" height="1400" alt="" loading="lazy" />
+      {places.map(({ place, projects, x, y, tx, ty }) => (
+        <div
+          class:list={["site", { campus: projects.length > 1 }]}
+          style={`--x:${(100 * x) / 960};--y:${(100 * y) / 700};--tx:${tx};--ty:${ty}`}
+        >
+          <svg viewBox="0 0 960 700" aria-hidden="true">
+            <path d={`M${x} ${y} L${tx * 9.6} ${ty * 7}`} vector-effect="non-scaling-stroke" />
+          </svg>
+          {projects.length === 1 ? (
+            <a
+              class="label"
+              href={`/projects/${projects[0].slug}/`}
+              aria-label={place + ", " + projects[0].title}
+            >
+              <span class="point"></span>
+              <span class="place">{place}</span>
+              {projects[0].title}
+            </a>
+          ) : (
+            <div class="label">
+              <span class="point"></span>
+              {projects.map(({ slug, title, short }, i) => (
+                <a href={`/projects/${slug}/`} aria-label={place + ", " + title}>
+                  {i === 0 && <span class="place">{place}</span>}
+                  {short ? (
+                    <>
+                      <span class="wide">{title}</span>
+                      <span class="narrow">{short}</span>
+                    </>
+                  ) : (
+                    title
+                  )}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </nav>
+    <figcaption>
+      <span>Central Houston</span>
+      <span>Select a project on the map</span>
+    </figcaption>
+  </figure>
+  <nav class="regional" aria-label="Houston area studies">
+    <h3>Across the region</h3>
+    {studies.map(({ slug, name, area }) => (
+      <a href={`/projects/${slug}/`}>
+        <span class="kicker">{area}</span>
+        <span class="name">{name}</span>
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 22 22"
+          aria-hidden="true"
+          stroke="currentColor"
+          stroke-width="1.5"
+          fill="none"
+        >
+          <path d="M2 11h17M12 4l7 7-7 7" />
+        </svg>
+      </a>
+    ))}
+  </nav>
+</div>
+<style>
+  .local {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: clamp(2rem, 5vw, 5.6rem);
+    align-items: start;
+  }
+  .regional h3 {
+    font: italic 430 clamp(1.85rem, 2.45vw, 2.75rem)/1.16 var(--serif);
+    margin-bottom: 1.35rem;
+    letter-spacing: -0.028em;
+  }
+  .regional a {
+    display: grid;
+    grid-template-columns: auto 1.5rem;
+    align-items: center;
+    gap: 0.3rem 1rem;
+    padding: clamp(0.78rem, 1.55vw, 1.7rem) 0;
+    border-top: 1px solid var(--line);
+  }
+  .regional a:last-of-type {
+    border-bottom: 1px solid var(--line);
+  }
+  .regional a:hover,
+  .regional .kicker {
+    color: var(--red);
+  }
+  .regional .name {
+    font: 460 clamp(1.35rem, 1.85vw, 2.1rem)/1.18 var(--serif);
+    letter-spacing: -0.017em;
+  }
+  .regional svg {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  @media (max-width: 780px) {
+    .local {
+      grid-template-columns: 1fr;
+    }
+    .regional h3 {
+      margin-bottom: 1rem;
+    }
+    .regional a {
+      padding: 1rem 0;
+    }
+  }
+
+  .locator {
+    min-width: 0;
+  }
+  .sheet {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    aspect-ratio: 960/700;
+  }
+  .sheet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px #20211e42;
+    pointer-events: none;
+  }
+  img,
+  .sheet svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    pointer-events: none;
+  }
+  .sheet path {
+    stroke: var(--red);
+    stroke-width: 1.65px;
+    fill: none;
+  }
+  .point,
+  .label {
+    display: block;
+    position: absolute;
+    transform: translate(-50%, -50%);
+  }
+  .point {
+    /* Keep the point on the same street as the link moves at narrow widths. */
+    left: calc(50% + (var(--x) - var(--lx)) * 1cqw);
+    top: calc(50% + (var(--y) - var(--ly)) * 1cqw * 700 / 960);
+    width: clamp(0.55rem, 2.6cqw, 1.28rem);
+    aspect-ratio: 1;
+    background: var(--red);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 2px var(--paper),
+      0 0 0 3px var(--red);
+  }
+  a .point::after {
+    position: absolute;
+    content: "";
+    left: 50%;
+    top: 50%;
+    width: clamp(1.1rem, 5.3cqw, 2.55rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+  }
+  .label {
+    --lx: var(--tx);
+    --ly: var(--ty);
+    left: calc(var(--lx) * 1%);
+    top: calc(var(--ly) * 1%);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    white-space: nowrap;
+    line-height: 1.12;
+    font-weight: 550;
+    font-size: clamp(0.875rem, 2.7cqw, 1.2rem);
+    letter-spacing: -0.023em;
+  }
+  .campus a,
+  a.label {
+    display: block;
+    padding: clamp(0.32rem, 1.15cqw, 0.6rem) clamp(0.42rem, 1.9cqw, 0.85rem)
+      clamp(0.4rem, 1.3cqw, 0.65rem);
+  }
+  .campus a + a {
+    border-top: 1px solid var(--line);
+  }
+  .place {
+    font: 500 clamp(0.71rem, 1.97cqw, 0.87rem)/1.2 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+    color: var(--red);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+  a.label:is(:hover, :focus-visible),
+  .campus a:is(:hover, :focus-visible) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  a:is(:hover, :focus-visible) .place {
+    color: #ffb29d;
+  }
+  .site:has(a:is(:hover, :focus-visible)) .point {
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 5px var(--red);
+  }
+  a:focus-visible {
+    outline: none;
+  }
+  a.label:focus-visible,
+  .campus a:focus-visible {
+    outline: 3px solid #1c65a6;
+    outline-offset: 3px;
+  }
+  figcaption {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    justify-content: space-between;
+    padding-top: 0.65rem;
+    font-size: 0.96rem;
+  }
+  figcaption span:last-child {
+    color: var(--secondary);
+    font-size: 0.89rem;
+  }
+  .narrow {
+    display: none;
+  }
+  @container (max-width:535px) {
+    .narrow {
+      display: inline;
+    }
+    .wide {
+      display: none;
+    }
+    .place {
+      letter-spacing: 0.02em;
+      margin-bottom: 0.15rem;
+    }
+    .campus .label {
+      --lx: 81;
+      --ly: 63;
+    }
+  }
+  @container (max-width:390px) {
+    .label {
+      font-size: 0.82rem;
+    }
+    .place {
+      font-size: 0.67rem;
+    }
+    .campus a,
+    a.label {
+      padding: 0.34rem 0.39rem;
+    }
+    .campus .label {
+      --lx: 80;
+      --ly: 62;
+    }
+    .point {
+      box-shadow:
+        0 0 0 1.5px var(--paper),
+        0 0 0 2.5px var(--red);
+    }
+  }
+  @container (max-width:315px) {
+    .label {
+      font-size: 0.79rem;
+    }
+    .site:first-of-type .label {
+      --ly: 14;
+      --lx: 21;
+    }
+    .campus .label {
+      --lx: 80;
+      --ly: 61;
+    }
+    .place {
+      font-size: 0.64rem;
+    }
+  }
+  @media (max-width: 410px) {
+    figcaption,
+    figcaption span:last-child {
+      font-size: 0.82rem;
+    }
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+interface Props {
+  kind: "land" | "racks";
+}
+const { kind } = Astro.props;
+---
+
+{kind === "land" ? (
+  <figure class="chart">
+    <figcaption>Share of land in downtown Houston</figcaption>
+    {[
+      { name: "Roads and parking", value: 71.9 },
+      { name: "Sidewalks and parks", value: 9.2 },
+      { name: "Other land", value: 18.9 },
+    ].map(({ name, value }) => (
+      <div class="row">
+        <div class="name">
+          {name}
+          <span>{value}%</span>
+        </div>
+        <div class="bar">
+          <div style={{ width: value + "%" }} />
+        </div>
+      </div>
+    ))}
+  </figure>
+) : (
+  <figure class="chart">
+    <figcaption>Bike parking at the University of Houston</figcaption>
+    <svg
+      viewBox="0 0 516 234"
+      aria-hidden="true"
+      stroke-width="3.6"
+      stroke="currentColor"
+      fill="none"
+    >
+      {Array.from({ length: 74 }, (_, i) => (
+        <path
+          transform={"translate(" + ((i % 13) * 40 + 3) + " " + (Math.floor(i / 13) * 40 + 2) + ")"}
+          d="M0 28h10 M5 28V11a10.5 10.5 0 0 1 21 0v17m-5 0h10"
+        />
+      ))}
+    </svg>
+    <p>Each symbol represents one of the 74 locations surveyed.</p>
+  </figure>
+)}
+<style>
+  .chart {
+    border-block: 1px solid var(--line);
+    padding: 1.8rem 0 2rem;
+  }
+  figcaption {
+    font: 460 clamp(1.6rem, 2.25vw, 2.4rem)/1.1 var(--serif);
+    letter-spacing: -0.025em;
+    margin: 0 0 1.85rem;
+  }
+  .row + .row {
+    margin-top: 1.4rem;
+  }
+  .name {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: baseline;
+  }
+  span {
+    font: 500 0.98rem var(--mono);
+  }
+  .bar {
+    background: #e2e2da;
+    margin-top: 0.52rem;
+  }
+  .bar div {
+    background: var(--red);
+    height: 1.25rem;
+  }
+  .row:nth-child(3) .bar div {
+    background: #365990;
+  }
+  .row:nth-child(4) .bar div {
+    background: #888a82;
+  }
+  svg {
+    width: 100%;
+    color: var(--red);
+  }
+  p {
+    font-size: 0.94rem;
+    color: var(--soft);
+    margin-top: 1.1rem;
+  }
+</style>

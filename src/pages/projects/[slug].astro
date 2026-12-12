@@ -1,334 +1,400 @@
 ---
 import Base from "../../layouts/Base.astro";
+import StudyFigure from "../../components/StudyFigure.astro";
 import MapEmbed from "../../components/MapEmbed.astro";
-import { projects } from "../../data/projects";
-
+import Comparison from "../../components/Comparison.astro";
+import Plate from "../../components/Plate.astro";
+import { featuredProjects, otherProjects, type Project } from "../../data/projects";
+import { topics } from "../../data/portfolio";
 export function getStaticPaths() {
-  return projects.map((project) => ({
+  const ordered = [...featuredProjects, ...otherProjects];
+  return ordered.map((project, i) => ({
     params: { slug: project.slug },
-    props: { project },
+    props: { project, next: ordered[(i + 1) % ordered.length] },
   }));
 }
-
-const { project } = Astro.props;
-const hasImages = !!(project.images && project.images.length);
-// Tall (portrait) images render beside the text to cut dead vertical space.
-const asideLayout = hasImages && !!project.imageAside;
-// Show the map area only when there's an actual map source to render, so projects
-// awaiting a link (or whose deliverable isn't a web map) don't show an empty slot.
-// Images take precedence over a live map when both exist.
-const showMap = !hasImages && !!(project.webmapId || project.mapEmbed || project.mapLink);
+interface Props {
+  project: Project;
+  next: Project;
+}
+const { project: p, next } = Astro.props;
+const vision = p.slug === "vision-zero-houston";
+const bike = p.slug === "bikeshare-equity-siting";
+const images = p.images || [];
+const embed = p.webmapId || p.mapEmbed || p.mapLink;
+const links = [...(p.link ? [p.link] : []), ...(p.links ?? [])];
+if (p.webmapId && p.studyFigure) {
+  links.push({
+    href: "https://www.arcgis.com/apps/mapviewer/index.html?webmap=" + p.webmapId,
+    label: "View in ArcGIS (sign-in may be required)",
+  });
+}
+const paragraphs = p.description.split(/\n\n/);
+const hasMedia = vision || images.length || p.studyFigure || embed;
+const more = vision ? images : images.slice(1);
 ---
 
-<Base title={project.title} description={project.summary}>
-  <article class="project">
-    <div class="container">
-      <a href="/#work" class="back">← All work</a>
-
-      <header class="proj-head">
-        <div class="meta">
-          <span class="tool">{project.tool}</span>
-          <span class="date">{project.date}{project.dateNote ? `; ${project.dateNote}` : ""}</span>
-        </div>
-        <h1 class="proj-title">{project.title}</h1>
-        <p class="lede">{project.summary}</p>
-        {project.award && <p class="award">★ {project.award}</p>}
-        <ul class="tags">
-          {project.tags.map((t) => <li class="tag">{t}</li>)}
-        </ul>
-      </header>
-
-      {asideLayout ? (
-        <div class="split">
-          <div class="split-media">
-            {project.images!.map((img) => (
-              <img src={img.src} alt={img.alt} loading="lazy" />
+<Base title={p.title} description={p.summary}>
+  <article class="wrap">
+    <nav class="crumb" aria-label="Projects">
+      <a class="text-link" href="/#projects">
+        All projects
+      </a>
+      <span>{topics[p.slug] || p.tool}</span>
+    </nav>
+    <header class:list={["head", { "with-media": hasMedia }]}>
+      <div class="intro">
+        <p class="kicker">{p.date}</p>
+        <h1>{p.title}</h1>
+        <p class="lead">{p.summary}</p>
+        {p.award && (
+          <p class="award">
+            {p.award} · {p.tool}
+          </p>
+        )}
+        {links.length > 0 && (
+          <div class="links">
+            {links.map((l) => (
+              <a class="text-link" href={l.href} target="_blank" rel="noopener">
+                {l.label}
+              </a>
             ))}
           </div>
-          <div class="split-text">
-            <p>{project.description}</p>
-            <h2>Highlights</h2>
-            <ul class="highlights">
-              {project.highlights.map((h) => <li>{h}</li>)}
-            </ul>
-            {project.stat && (
-              <div class="stat-inline">
-                <span class="siv">{project.stat.value}</span>
-                <span class="sil">{project.stat.label}</span>
-              </div>
-            )}
-            {(project.link || project.links) && (
-              <p class="ext">
-                {[...(project.link ? [project.link] : []), ...(project.links ?? [])].map((l) => (
-                  <a href={l.href} target="_blank" rel="noopener" class="button">
-                    {l.label} ↗
-                  </a>
-                ))}
-              </p>
-            )}
-          </div>
-        </div>
+        )}
+      </div>
+      {vision ? (
+        <Comparison />
+      ) : images.length ? (
+        <Plate image={images[0]} eager />
+      ) : p.studyFigure ? (
+        <StudyFigure kind={p.studyFigure} />
       ) : (
-        <>
-          {hasImages && (
-            <div class={`gallery${project.images!.length === 1 ? " gallery-single" : ""}${project.images!.length === 2 ? " gallery-stack" : ""}`}>
-              {project.images!.map((img) => (
-                <img src={img.src} alt={img.alt} loading="lazy" />
-              ))}
-            </div>
-          )}
-
-          {showMap && (
-            <div class="map-wrap">
-              <MapEmbed webmapId={project.webmapId} src={project.mapEmbed} mapLink={project.mapLink} title={project.title} />
-            </div>
-          )}
-
-          <div class="body">
-            <div class="prose">
-              <p>{project.description}</p>
-              <h2>Highlights</h2>
-              <ul class="highlights">
-                {project.highlights.map((h) => <li>{h}</li>)}
-              </ul>
-              {(project.link || project.links) && (
-                <p class="ext">
-                  {[...(project.link ? [project.link] : []), ...(project.links ?? [])].map((l) => (
-                    <a href={l.href} target="_blank" rel="noopener" class="button">
-                      {l.label} ↗
-                    </a>
-                  ))}
-                </p>
-              )}
-            </div>
-
-            {project.stat && (
-              <aside class="stat-panel">
-                <span class="big">{project.stat.value}</span>
-                <span class="lbl">{project.stat.label}</span>
-              </aside>
-            )}
-          </div>
-        </>
+        embed && (
+          <MapEmbed webmapId={p.webmapId} src={p.mapEmbed} mapLink={p.mapLink} title={p.title} />
+        )
       )}
+    </header>
+    <div class="group content">
+      <aside>
+        {p.stat && (
+          <p class="finding">
+            <strong>{p.stat.value}</strong>
+            {p.stat.label}
+          </p>
+        )}
+        <h2 class="kicker">Methods &amp; topics</h2>
+        <p class="tools">{[...new Set([p.tool, ...p.tags])].join(" · ")}</p>
+      </aside>
+      <div class="prose">
+        {paragraphs.map((body) => (
+          <p>{body}</p>
+        ))}
+        {vision && (
+          <p class="source">
+            Map sources include the City of Houston,{" "}
+            <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and my{" "}
+            <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/data/processed/houston_concept_psn.geojson">
+              Concept Proactive Safety Network
+            </a>
+            .
+          </p>
+        )}
+        {!vision && !bike && p.highlights.length > 1 && (
+          <details>
+            <summary>Project highlights</summary>
+            <ul>
+              {p.highlights.map((h) => (
+                <li>{h}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
     </div>
+    {more.length > 0 && (
+      <section class:list={["plates", { paired: more.length > 1 }]} aria-label="Supporting visuals">
+        {more.map((image) => (
+          <Plate image={image} />
+        ))}
+      </section>
+    )}
+    <nav class="next" aria-label="Continue browsing">
+      <a class="next-link" href={"/projects/" + next.slug + "/"}>
+        <span class="kicker">Next project</span>
+        <span class="title">{next.title}</span>
+      </a>
+      <a class="text-link" href="/#projects">
+        All projects
+      </a>
+    </nav>
   </article>
+  {images.length > 0 && (
+    <dialog aria-label="Enlarged artwork">
+      <form method="dialog">
+        <button type="submit" autofocus>
+          Close
+        </button>
+      </form>
+      <div class="viewer">
+        <img alt="" />
+      </div>
+      <button class="zoom" type="button">
+        Actual size
+      </button>
+    </dialog>
+  )}
 </Base>
-
+<script>
+  const dialog = document.querySelector("dialog");
+  if (dialog) {
+    const viewer = dialog.querySelector<HTMLElement>(".viewer")!;
+    const photo = viewer.querySelector("img")!;
+    const zoom = dialog.querySelector<HTMLButtonElement>(".zoom")!;
+    function resetZoom() {
+      viewer.classList.remove("full");
+      zoom.textContent = "Actual size";
+      viewer.scrollTo(0, 0);
+    }
+    document.querySelectorAll<HTMLAnchorElement>(".enlarge").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        photo.src = el.href;
+        photo.alt = el.querySelector("img")!.alt;
+        resetZoom();
+        dialog.showModal();
+      });
+    });
+    function toggleZoom() {
+      if (viewer.classList.contains("full")) {
+        resetZoom();
+        return;
+      }
+      viewer.classList.add("full");
+      zoom.textContent = "Fit to screen";
+      viewer.scrollTo(
+        (viewer.scrollWidth - viewer.clientWidth) / 2,
+        (viewer.scrollHeight - viewer.clientHeight) / 2,
+      );
+    }
+    photo.addEventListener("click", toggleZoom);
+    zoom.addEventListener("click", toggleZoom);
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog || e.target === viewer) dialog.close();
+    });
+  }
+</script>
 <style>
-  .project {
-    padding-block: 3rem 4rem;
-  }
-  .back {
-    display: inline-block;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    margin-bottom: 2rem;
-  }
-  .back:hover {
-    color: var(--accent);
-  }
-  .proj-head {
-    max-width: 70ch;
-    margin-bottom: 2.5rem;
-  }
-  .meta {
+  .crumb,
+  .links,
+  .next {
     display: flex;
-    gap: 1rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+  }
+  .crumb {
+    margin: 2.1rem 0 0;
+    font-size: 0.93rem;
+    gap: 0.8rem;
+  }
+  .crumb span {
+    color: var(--secondary);
+  }
+  .crumb span::before {
+    content: "/";
+    margin-right: 0.8rem;
+    color: var(--line);
+  }
+  .head {
+    margin: clamp(2.5rem, 4vw, 5rem) 0 clamp(3rem, 5.6vw, 7rem);
+  }
+  .with-media,
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    gap: clamp(2rem, 5.2vw, 6rem);
+  }
+  .with-media {
     align-items: center;
-    margin-bottom: 0.9rem;
   }
-  .tool {
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 500;
+  .kicker {
+    color: var(--red);
   }
-  .date {
-    color: var(--text-faint);
-    font-size: 0.85rem;
+  h1 {
+    font-size: clamp(3rem, 5.4vw, 6rem);
+    line-height: 1.02;
+    margin: 1.1rem 0 1.5rem;
+    max-width: 18ch;
+    letter-spacing: -0.045em;
+    overflow-wrap: break-word;
   }
-  .proj-title {
-    font-size: clamp(1.8rem, 4vw, 2.8rem);
-    margin: 0 0 1rem;
+  .with-media h1 {
+    font-size: clamp(2.9rem, 4.55vw, 5.15rem);
   }
-  .lede {
-    font-size: 1.15rem;
-    color: var(--text-muted);
-    margin: 0 0 1.2rem;
+  .lead {
+    max-width: 45ch;
+    font-size: clamp(1.16rem, 1.55vw, 1.55rem);
+    letter-spacing: -0.018em;
+    color: var(--soft);
+    line-height: 1.48;
+  }
+  .links {
+    margin-top: 2.25rem;
+    row-gap: 0.9rem;
   }
   .award {
-    display: inline-block;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--accent);
-    background: rgba(93, 202, 165, 0.1);
-    border: 1px solid var(--border-strong);
-    border-radius: 100px;
-    padding: 4px 12px;
-    margin: 0 0 1.2rem;
+    font-weight: 550;
+    color: var(--red);
   }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .finding {
+    max-width: 28ch;
+    font-size: 1.22rem;
+    line-height: 1.45;
+    margin-bottom: 2.7rem;
+    letter-spacing: -0.02em;
   }
-  .map-wrap {
-    margin-bottom: 3rem;
+  .finding strong {
+    display: block;
+    font: 450 clamp(3.8rem, 6vw, 7rem)/1 var(--serif);
+    color: var(--red);
+    letter-spacing: -0.05em;
   }
-  .split {
-    display: grid;
-    grid-template-columns: minmax(0, 0.85fr) 1fr;
-    gap: 2.5rem;
-    align-items: start;
-    margin-bottom: 1.5rem;
+  aside h2 {
+    color: var(--secondary);
   }
-  .split-media img {
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
-    position: sticky;
-    top: 88px;
+  .tools {
+    color: var(--soft);
+    max-width: 38ch;
+    margin-top: 0.68rem;
   }
-  .split-text p {
-    color: var(--text-muted);
-    font-size: 1.05rem;
+  .source {
+    font-size: 0.92rem;
   }
-  .split-text h2 {
-    font-size: 1.25rem;
-    margin: 1.75rem 0 1rem;
-  }
-  .stat-inline {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    margin: 1.75rem 0;
-    padding: 0.85rem 1rem;
-    background: rgba(93, 202, 165, 0.07);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .siv {
-    flex-shrink: 0;
-    font-size: 1.6rem;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--accent);
-    font-family: var(--font-mono);
-  }
-  .sil {
-    padding-left: 0.85rem;
-    border-left: 1px solid var(--border-strong);
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    line-height: 1.35;
-  }
-  @media (max-width: 760px) {
-    .split {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-    .split-media img {
-      position: static;
-      width: auto;
-      max-width: 100%;
-      max-height: 460px;
-      margin-inline: auto;
-      display: block;
-    }
-  }
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1rem;
-    margin-bottom: 3rem;
-    align-items: start;
-  }
-  .gallery.gallery-single {
-    display: flex;
-    justify-content: center;
-  }
-  /* Two wide images stack full-width (rather than shrinking side by side). */
-  .gallery.gallery-stack {
-    grid-template-columns: 1fr;
-    max-width: 1000px;
-    margin-inline: auto;
-  }
-  .gallery img {
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
-  }
-  /* A lone image is centered and height-capped so tall maps don't dominate. */
-  .gallery.gallery-single img {
-    width: auto;
-    max-width: 100%;
-    max-height: 560px;
-  }
-  .body {
-    display: grid;
-    grid-template-columns: 1fr 280px;
-    gap: 2.5rem;
-    align-items: start;
-  }
-  .prose {
-    max-width: 70ch;
-  }
-  .prose p {
-    color: var(--text-muted);
-    font-size: 1.05rem;
-  }
-  .prose h2 {
-    font-size: 1.25rem;
-    margin: 2rem 0 1rem;
-  }
-  .highlights {
-    padding-left: 1.2rem;
-    color: var(--text-muted);
-  }
-  .highlights li {
-    margin-bottom: 0.6rem;
-  }
-  .ext {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
+  details {
     margin-top: 2rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1.25rem;
   }
-  .stat-panel {
-    background: rgba(93, 202, 165, 0.07);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 1.6rem;
-    text-align: center;
-    position: sticky;
-    top: 88px;
+  summary {
+    font-weight: 550;
+    color: var(--ink);
+    font-size: 1.05rem;
   }
-  .big {
+  ul {
+    padding: 1rem 0 0 1.3rem;
+  }
+  li + li {
+    margin-top: 0.5rem;
+  }
+  .plates {
+    display: grid;
+    gap: var(--gap);
+    max-width: 70rem;
+    margin: 0 auto 5rem;
+  }
+  .paired {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .next {
+    border-top: 1px solid var(--line);
+    justify-content: space-between;
+    align-items: center;
+    padding: 2.3rem 0;
+    gap: 1.5rem;
+  }
+  .next-link {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .title {
+    font: 470 clamp(1.7rem, 2.45vw, 2.9rem)/1.1 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .next-link:hover {
+    color: var(--red);
+  }
+  dialog {
+    padding: 0;
+    max-height: 100dvh;
+    max-width: 100vw;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  dialog::backdrop {
+    background: #21211eaa;
+  }
+  dialog button {
+    font-weight: 550;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    padding: 0.6rem 1rem;
+    margin-right: 0.5rem;
+    min-height: 44px;
+  }
+  dialog form,
+  .zoom {
     display: block;
-    font-size: 2.6rem;
-    font-weight: 600;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    line-height: 1;
+    width: max-content;
+    margin-left: auto;
   }
-  .lbl {
-    display: block;
-    margin-top: 0.7rem;
-    color: var(--text-muted);
-    font-size: 0.9rem;
+  dialog form {
+    margin-block: 0.5rem;
   }
-  @media (max-width: 760px) {
-    .body {
-      grid-template-columns: 1fr;
+  .viewer {
+    display: flex;
+    overflow: auto;
+    max-width: 100%;
+    height: calc(100dvh - 120px);
+  }
+  .viewer img {
+    object-fit: contain;
+    cursor: zoom-in;
+    margin: auto;
+    max-height: 100%;
+  }
+  .full img {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out;
+    flex: none;
+  }
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+  @media (max-width: 860px) {
+    .with-media,
+    .content,
+    .paired {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .stat-panel {
-      position: static;
+    .head h1,
+    .with-media h1 {
+      font-size: clamp(2.4rem, 8.5vw, 4rem);
+    }
+    .crumb {
+      margin-top: 1.5rem;
+    }
+    .lead {
+      font-size: 1.13rem;
+    }
+    .finding {
+      max-width: 33ch;
+      margin-bottom: 1.65rem;
+      font-size: 1.125rem;
+    }
+    .links {
+      margin-top: 1.5rem;
+    }
+    .tools {
+      max-width: 55ch;
+    }
+    .next {
+      align-items: flex-start;
+      flex-direction: column;
     }
   }
 </style>

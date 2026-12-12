@@ -1,170 +1,115 @@
 ---
-import type { Project } from "../data/projects";
+import { selection, year } from "../data/portfolio";
 interface Props {
-  project: Project;
+  item: (typeof selection)[number];
 }
-const { project } = Astro.props;
-const href = `/projects/${project.slug}`;
+const { item } = Astro.props;
+const { project, crop, slug, cover, title, location, caption } = item;
 ---
 
-<a class={`card${project.spotlight ? " spotlight" : ""}`} href={href}>
-  <div class="card-top">
-    <span class="tool">{project.tool}</span>
-    <span class="date">{project.date}</span>
+<a href={"/projects/" + slug + "/"} class="tile">
+  <div class={"frame " + crop}>
+    <img
+      alt=""
+      src={cover.startsWith("/") ? cover : "/images/projects/" + cover}
+      loading={
+        crop === "vision" || crop === "istanbul" || crop === "netherlands" ? "eager" : "lazy"
+      }
+    />
+    {crop === "vision" && <img alt="" src="/maps/design.webp" />}
   </div>
-  {(project.spotlight || project.award) && (
-    <div class="badges">
-      {project.spotlight && <span class="badge badge-spotlight">★ Featured</span>}
-      {project.award && <span class="badge badge-award">★ {project.award}</span>}
-    </div>
-  )}
-  <h3 class="title">{project.title}</h3>
-  <p class="summary">{project.summary}</p>
-
-  {project.stat && (
-    <div class="stat">
-      <span class="stat-value">{project.stat.value}</span>
-      <span class="stat-label">{project.stat.label}</span>
-    </div>
-  )}
-
-  <div class="card-foot">
-    <ul class="tags">
-      {project.tags.slice(0, 3).map((t) => <li class="tag">{t}</li>)}
-    </ul>
-    <span class="arrow" aria-hidden="true">→</span>
+  <div class="meta kicker">
+    <span>{location}</span>
+    <span>{year(project.date)}</span>
   </div>
+  <h3>{title}</h3>
+  <p>{caption}</p>
 </a>
-
 <style>
-  .card {
-    display: flex;
-    flex-direction: column;
+  .tile {
+    display: block;
+  }
+  .frame {
+    aspect-ratio: 1.6;
+    position: relative;
+    overflow: hidden;
+    background: #ebece4;
+    isolation: isolate;
+  }
+  .frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px #201d1815;
+  }
+  .frame img {
+    width: 100%;
     height: 100%;
-    padding: 1.5rem;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    color: var(--text);
-    transition:
-      border-color 0.15s ease,
-      transform 0.15s ease,
-      background 0.15s ease;
+    position: absolute;
+    object-fit: cover;
+    inset: 0;
+    transform: scale(var(--scale, 1));
+    object-position: var(--pos, 50% 50%);
   }
-  .card:hover {
-    border-color: var(--accent);
-    background: var(--bg-elev-2);
-    transform: translateY(-3px);
-    color: var(--text);
+  .heights {
+    --scale: 1.25;
+    --pos: 50% 56%;
   }
-  .card.spotlight {
-    border-color: var(--accent-strong);
-    box-shadow: 0 0 0 1px var(--accent-strong);
+  .midtown {
+    --scale: 1.2;
+    --pos: 50% 64%;
   }
-  .card.spotlight:hover {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
+  .netherlands {
+    --scale: 1.33;
+    --pos: 50% 50%;
   }
-  .badges {
+  .vision {
+    --scale: 1.8;
+    --pos: 50% 50%;
+  }
+  .campus {
+    --scale: 1.71;
+    --pos: 19% 55%;
+  }
+  .campus img {
+    transform-origin: 50% 61%;
+  }
+  .istanbul {
+    --pos: 50% 98%;
+    --scale: 1.82;
+  }
+  .istanbul img {
+    transform-origin: 50% 73%;
+  }
+  .meta {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 0.75rem;
-  }
-  .badge {
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    padding: 3px 10px;
-    border-radius: 100px;
-    line-height: 1.4;
-  }
-  .badge-spotlight {
-    background: var(--accent);
-    color: #07221a;
-  }
-  .badge-award {
-    background: rgba(93, 202, 165, 0.1);
-    color: var(--accent);
-    border: 1px solid var(--border-strong);
-  }
-  .card-top {
-    display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 10px;
-    font-size: 0.78rem;
-    margin-bottom: 0.9rem;
-  }
-  .tool {
-    color: var(--accent);
-    font-weight: 500;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-  }
-  .date {
-    color: var(--text-faint);
-    margin-left: auto;
-    white-space: nowrap;
-  }
-  .title {
-    font-size: 1.18rem;
-    margin: 0 0 0.5rem;
-  }
-  .summary {
-    color: var(--text-muted);
-    font-size: 0.95rem;
-    margin: 0 0 1.1rem;
-    flex: 1;
-  }
-  .stat {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    padding: 0.85rem 1rem;
-    background: rgba(93, 202, 165, 0.07);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    margin-bottom: 1.1rem;
-  }
-  .stat-value {
-    flex-shrink: 0;
-    font-size: 1.6rem;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    letter-spacing: -0.01em;
-  }
-  .stat-label {
-    padding-left: 0.85rem;
-    border-left: 1px solid var(--border-strong);
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    line-height: 1.35;
-  }
-  .card-foot {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    margin-top: auto;
+    margin: 1.1rem 0 0.58rem;
+    color: var(--secondary);
   }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  h3 {
+    font-size: clamp(1.5rem, 2.02vw, 2.2rem);
+    text-wrap: balance;
+    line-height: 1.13;
+    letter-spacing: -0.027em;
   }
-  .arrow {
-    color: var(--accent);
-    font-size: 1.1rem;
-    transition: transform 0.15s ease;
+  p {
+    font-size: clamp(1rem, 1.18vw, 1.17rem);
+    margin-top: 0.72rem;
+    color: var(--soft);
+    letter-spacing: -0.01em;
+    line-height: 1.53;
   }
-  .card:hover .arrow {
-    transform: translateX(4px);
+  .tile:is(:hover, :focus-visible) h3 {
+    color: var(--red);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .frame img {
+      transition: transform 0.4s ease;
+    }
+    .tile:hover img {
+      transform: scale(calc(var(--scale, 1) * 1.035));
+    }
   }
 </style>

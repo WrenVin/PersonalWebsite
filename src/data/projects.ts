@@ -3,8 +3,6 @@ export type Project = {
   title: string;
   tool: string;
   date: string;
-  /** Extra context for the date, shown on the project page but not the card. */
-  dateNote?: string;
   /** Short, neutral one-liner used on cards. */
   summary: string;
   /** Longer description shown on the project page. */
@@ -15,6 +13,8 @@ export type Project = {
   stat?: { value: string; label: string };
   /** Public ArcGIS web map item id, rendered with the ArcGIS Maps SDK 4.x. Preferred. */
   webmapId?: string;
+  /** For restricted ArcGIS items, show a local graphic and a direct link. */
+  studyFigure?: 'land' | 'racks';
   /** Full iframe URL for StoryMaps / Experience Builder / web scenes. */
   mapEmbed?: string;
   /**
@@ -30,12 +30,8 @@ export type Project = {
   links?: { href: string; label: string }[];
   /** Award / recognition, shown as a badge (e.g. a hackathon win). */
   award?: string;
-  /** Visually spotlight this project at the top of the work grid. */
-  spotlight?: boolean;
   /** Project images, shown as a gallery on the project page. */
   images?: { src: string; alt: string }[];
-  /** For a single tall (portrait) image: render it beside the text, not above it. */
-  imageAside?: boolean;
   /** Tags for filtering / display. */
   tags: string[];
   /** Whether this is a primary spatial project (vs. older secondary work). */
@@ -45,31 +41,22 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: 'vision-zero-houston',
-    title: 'Vision Zero Houston',
+    title: 'Houston Crash Data Dashboard',
     tool: 'Python',
     date: 'May 2026 – Aug 2026',
-    dateNote: 'dashboard maintained since',
     summary:
-      'Pharis Fellowship research asking whether Houston knows where its dangerous streets are.',
-    description:
-      'For my Pharis Fellowship with the University of Houston Honors College and HPE Data ' +
-      'Science Institute, in partnership with the office of Council Member Joseph Panzarella ' +
-      '(District C), I built a citywide answer to one question: does Houston know where its ' +
-      'dangerous streets are? The project has two halves. The first is Vision Zero Houston, a ' +
-      'public dashboard that makes 421,679 state crash records (2016 to mid-2026) across 66,922 ' +
-      'street segments explorable by street, council district, neighborhood, travel mode, and ' +
-      'time of day, with one-click printable reports for council use. The second is a proactive ' +
-      'street-design risk model: a negative binomial crash-frequency regression, supplemented ' +
-      'with computer-vision features (SegFormer and Faster R-CNN) extracted from 59,261 street ' +
-      'images, validated spatially on held-out council districts and temporally on crashes the ' +
-      'model never saw. Frozen at the end of 2021 and graded on 2023 to mid-2026, the design ' +
-      'model captured 51% of future severe crashes versus 46% for the City’s crash-history ' +
-      'High Injury Network at matched mileage, and flagged roughly 300 miles of high-risk ' +
-      'streets missing from the official network, where 574 severe crashes later occurred. ' +
-      'Street design, not crash history alone, tells a city where harm lands next. I am the ' +
-      'sole author of the resulting paper, accepted for presentation at the Transportation ' +
-      'Research Board (TRB) 2027 Annual Meeting. The fellowship ended in August 2026, and I ' +
-      'continue to maintain the dashboard.',
+      'Houston’s High Injury Network marks streets where crashes have killed or seriously injured the most people. I used street design to look for other places where people face similar risks.',
+    description: `How much can a street’s design tell me about the risk of a serious crash?
+
+I built a model of severe crash frequency using street characteristics and computer vision features from 59,261 street images. I fitted the model with crashes through 2021, then tested it on crashes from 2023 to mid-2026. I also held out entire council districts to see whether it worked in unfamiliar neighborhoods.
+
+At the same street mileage, the design model captured 51% of severe crashes in the test period. The city’s network captured 46%. The most useful finding was where the two disagreed. During the test period, 574 severe crashes occurred on high-risk streets that the city’s network missed.
+
+The interactive comparison shows the adopted 2022 network and the separate Concept Proactive Safety Network I drew after validation. That final network uses the full dataset and groups high-risk segments into corridors. It shares 304 miles with the city’s network and adds 301 miles.
+
+I also built and continue to maintain a public dashboard with 421,679 crash records across 66,922 Houston street segments. People can search by street, district, neighborhood, travel mode, or time of day and print a report for a council office.
+
+I did this work through the Pharis Fellowship at the University of Houston Honors College and HPE Data Science Institute, in partnership with the office of Council Member Joseph Panzarella. My sole-authored paper was accepted for presentation at the 2027 Transportation Research Board Annual Meeting.`,
     highlights: [
       'Built and maintain a public citywide dashboard making 421,679 crash records across 66,922 street segments explorable by street, district, neighborhood, mode, and time.',
       'Modeled crash risk from street design: negative binomial regression plus computer-vision features (SegFormer, Faster R-CNN) from 59,261 street images.',
@@ -79,7 +66,7 @@ export const projects: Project[] = [
     ],
     stat: {
       value: '51%',
-      label: 'of future severe crashes captured, vs 46% for the City’s High Injury Network',
+      label: 'of severe crashes in the test period, compared with 46% for the city’s network at the same mileage',
     },
     images: [
       {
@@ -92,7 +79,6 @@ export const projects: Project[] = [
       { href: '/research/vision-zero-trb-paper.pdf', label: 'Read the paper (PDF)' },
       { href: 'https://github.com/WrenVin/PharisFellowshipVisionZero', label: 'View the code on GitHub' },
     ],
-    spotlight: true,
     tags: ['Python', 'Computer Vision', 'Statistics', 'Transportation Safety', 'Research'],
     featured: true,
   },
@@ -103,24 +89,24 @@ export const projects: Project[] = [
     date: 'Spring 2026',
     summary:
       'Modeling where a future Houston bike share should place stations to balance ridership and equity.',
-    description:
-      'For the University of Houston Provost Undergraduate Research Scholarship (PURS), advised by ' +
-      'Donna Kacmar in the Hines College of Architecture, I developed a spatial methodology for ' +
-      'siting a future Houston bike share system. After Houston BCycle shut down in 2024, the work ' +
-      'asks how a new network could balance ridership density, efficiency, and the inclusion of ' +
-      'low-income and minority communities. Using ArcGIS Network Analyst location-allocation ' +
-      'against 2020 Census population, a theoretical network with the same number of stations as ' +
-      'the 2021 system reached 197,385 residents within a five-minute walk, a 2.65x increase. I ' +
-      'then built a custom equity score from ACS poverty, race and Hispanic origin, and ' +
-      'vehicle-availability data, and re-ran the allocation to weight high-need neighborhoods, ' +
-      'redistributing stations toward the East End, Third Ward, and Southeast Houston.',
+    description: `When Houston BCycle closed in 2024, I wondered how much more of the city a replacement could serve with the same number of stations.
+
+I started with the 123 stations operating in 2021. I used the pedestrian network and 2020 Census population to place 123 stations where the most residents could reach one in five minutes on foot. That change alone raised the modeled population within reach from 74,304 to 197,385.
+
+Maximizing total coverage leaves another question. Who gets a station? I ran a second allocation using neighborhood poverty, demographics, and vehicle availability from the American Community Survey. It shifted stations toward the East End, Third Ward, and Southeast Houston.
+
+I conducted this study with support from the University of Houston Provost Undergraduate Research Scholarship and guidance from Donna Kacmar in the Hines College of Architecture.`,
     highlights: [
       'Modeled optimal station placement with ArcGIS Network Analyst location-allocation against 2020 Census population.',
       'A same-size theoretical network reached 197,385 residents within a 5-minute walk, 2.65x the 2021 BCycle system.',
       'Built a custom, population-normalized equity score from poverty, demographics, and vehicle access.',
       'Re-ran the allocation on the equity score to redistribute stations into underserved neighborhoods.',
     ],
-    stat: { value: '2.65×', label: 'more residents reached than the 2021 BCycle network' },
+    stat: { value: '2.65×', label: 'as many residents within a five-minute walk as the 2021 BCycle network' },
+    images: [
+  {src:'/images/projects/bike-share-houston.png',alt:'Red dots mark 2021 BCycle stations. Blue stars mark the same number of stations placed to reach as many residents as possible within a five-minute walk.'},
+  {src:'/images/projects/bike-share-heights.png',alt:'In the Houston Heights, lines connect residential locations to proposed stations. The original study poster explains the allocation model.'}
+],
     link: { href: '/research/bikeshare-equity-poster.pdf', label: 'View the research poster (PDF)' },
     tags: ['ArcGIS Pro', 'Network Analysis', 'Equity', 'Transportation', 'Research'],
     featured: true,
@@ -131,20 +117,18 @@ export const projects: Project[] = [
     tool: 'ArcGIS CityEngine',
     date: 'Fall 2025',
     summary:
-      'A 3D procedural model exploring how the Louisiana & Smith corridor could be retrofitted for multimodal travel.',
-    description:
-      'Using ArcGIS CityEngine, I procedurally modeled a 3D retrofit of the Louisiana & Smith ' +
-      'corridor to visualize future-state street concepts. The redesign reallocates the existing ' +
-      'right-of-way, converting five 12-foot general-purpose lanes and 4.5-foot sidewalks into a ' +
-      'multimodal section: 9-foot sidewalks, a 6-foot protected bike lane, a 10-foot bus lane, and ' +
-      'two 10-foot general-purpose lanes. It demonstrates the spatial feasibility of road-diet ' +
-      'interventions using only the street width that already exists.',
+      'Could Louisiana and Smith fit wider sidewalks, protected bike lanes, and dedicated bus lanes without widening the streets?',
+    description: `I modeled a block between Louisiana and Smith in Midtown Houston. In the original section, five lanes of traffic each took up twelve feet. The sidewalks measured just four and a half feet.
+
+In CityEngine, I doubled the width of the sidewalks, added a six-foot protected bike lane and a ten-foot bus lane, and kept two ten-foot lanes for other traffic. All of this fits between the existing property lines.
+
+The drawings show what can physically fit in the right-of-way. Evaluating the effect on traffic and bus service would require a separate study.`,
     highlights: [
       'Procedurally modeled a 3D before-and-after retrofit of the Louisiana & Smith corridor in CityEngine.',
       'Reallocated five 12ft car lanes into 9ft sidewalks, a 6ft protected bike lane, a 10ft bus lane, and two 10ft general lanes.',
       'Showed road-diet feasibility within the existing right-of-way, with no widening required.',
     ],
-    stat: { value: '5 → 2', label: 'general-purpose car lanes, the rest reallocated to transit, bikes, and people' },
+    stat: { value: '5 to 2', label: 'general-purpose car lanes, the rest reallocated to transit, bikes, and people' },
     images: [
       { src: '/images/projects/midtown-1-section.jpg', alt: 'Before-and-after street cross-section: five 12ft car lanes become 9ft sidewalks, a 6ft protected bike lane, a 10ft bus lane, and two 10ft general lanes.' },
       { src: '/images/projects/midtown-2-today.jpg', alt: 'Aerial of the Louisiana & Smith corridor today, showing wide multi-lane arterials.' },
@@ -159,14 +143,10 @@ export const projects: Project[] = [
     tool: 'ArcGIS Pro',
     date: 'Fall 2025',
     summary:
-      'Mapping METRO’s high-frequency network against population to find gaps in access to frequent transit.',
-    description:
-      'This study maps the METRO high-frequency transit network using GTFS data to identify ' +
-      'critical service corridors. By overlaying quarter-mile walk buffers onto block-group ' +
-      'population data, it computes accessibility metrics and visualizes where service coverage ' +
-      'gaps line up with socioeconomic disparities in access to frequent transit. The result is a ' +
-      'map of where frequency upgrades would reach the most underserved riders, a starting point ' +
-      'for prioritizing METRO investment.',
+      'Who lives within a quarter-mile walk of a frequent METRO route?',
+    description: `How often a bus comes matters as much as whether there’s a stop nearby. I used METRO’s published schedule data to identify routes with frequent service.
+
+I drew a quarter-mile walk area around the frequent network and compared it with Census block group populations. The resulting map shows where a short walk puts residents within reach of frequent service, and where a gap in that network leaves a neighborhood out.`,
     highlights: [
       'Mapped METRO’s frequent network from GTFS with 0.25-mile walksheds over Census Block Group population to find access gaps.',
       'Visualized coverage gaps to surface disparities in access to frequent transit.',
@@ -174,7 +154,6 @@ export const projects: Project[] = [
     images: [
       { src: '/images/projects/transit-walkable-access.jpg', alt: 'Map of Houston shaded by the percentage of each Census block group within a quarter-mile walk of a high-frequency METRO route.' },
     ],
-    imageAside: true,
     tags: ['ArcGIS Pro', 'GTFS', 'Transit', 'Equity'],
     featured: true,
   },
@@ -185,19 +164,18 @@ export const projects: Project[] = [
     date: 'Fall 2025',
     summary:
       'Quantifying how much of downtown’s land is given to vehicles versus people.',
-    description:
-      'I analyzed Downtown Houston’s built environment by quantifying the land area dedicated to ' +
-      'vehicle infrastructure versus pedestrian infrastructure. Combining official data from the ' +
-      'City of Houston, H-GAC, and OpenStreetMap in ArcGIS Pro, I built a 3D scene to visualize ' +
-      'the vertical scale of parking and ran a land-use analysis estimating the area of four ' +
-      'components: roads, parking, sidewalks, and parks. An estimated 71.9% of downtown land serves ' +
-      'vehicles vs. 9.2% for pedestrians.',
+    description: `How much space would you see devoted to cars if you looked down on downtown Houston?
+
+I combined City of Houston, H-GAC, and OpenStreetMap data in ArcGIS Pro and measured the footprints of roads, parking, sidewalks, and parks. Roads and parking occupied an estimated 71.9% of the study area. Sidewalks and parks occupied 9.2%.
+
+That calculation only describes the ground plane. I also built a 3D scene to show how much parking rises above it in garages.`,
     highlights: [
       'Combined City of Houston, H-GAC, and OpenStreetMap data in ArcGIS Pro.',
       'Built a 3D scene of parking plus a four-part land-use analysis (roads, parking, sidewalks, parks).',
       'Found that 71.9% of downtown land serves vehicles vs. 9.2% for pedestrians.',
     ],
-    stat: { value: '71.9%', label: 'of downtown land serves vehicles, vs. 9.2% for pedestrians' },
+    stat: { value: '71.9%', label: 'of downtown land in the study area was devoted to roads and parking' },
+    studyFigure: 'land',
     webmapId: '5929c6f281d04567b0585d9c5c820ce1',
     tags: ['ArcGIS Pro', 'Land Use', 'OSM', 'Houston'],
     featured: true,
@@ -208,46 +186,39 @@ export const projects: Project[] = [
     tool: 'ArcGIS Online',
     date: 'Fall 2025',
     summary:
-      'A field survey of 74 campus bike racks revealing where capacity is failing.',
-    description:
-      'This project used GIS workflows to evaluate how well bicycle infrastructure matches demand ' +
-      'across the University of Houston campus, identifying spatial imbalances between parking ' +
-      'capacity and actual usage to support data-driven planning. I ran a field survey of 74 ' +
-      'bike-rack locations using ArcGIS Field Maps, collecting data around noon on a weekday to ' +
-      'capture peak campus activity and recording both total capacity and real-time usage ' +
-      '(bicycles and scooters). In ArcGIS Pro, I processed the survey into a bivariate ' +
-      'visualization of infrastructure performance, where library racks ran past 100% capacity ' +
-      'while dormitory racks sat largely empty. The mismatch gives the university a data-backed ' +
-      'case for relocating racks from where they sit unused to where demand overflows. This ' +
-      'survey now serves as the pilot for a much larger campus-wide study I am running in Fall 2026.',
+      'Are there too few bike racks on campus, or are they in the wrong places?',
+    description: `When I counted bikes and scooters at the University of Houston, the racks at the library were over capacity. At the residence halls, many racks sat nearly empty.
+
+I visited 74 rack locations around noon on a weekday, recording the number of spaces and the number in use in ArcGIS Field Maps. I mapped those two counts together in ArcGIS Pro to show where demand outstripped supply.
+
+The survey suggested a place to start. Could the university move some racks from the dorms to the library? I used this pilot to design a larger campus study for fall 2026.`,
     highlights: [
       'Surveyed 74 bike-rack locations with ArcGIS Field Maps at weekday peak (around noon).',
       'Recorded total capacity and real-time usage, counting both bicycles and scooters.',
       'Built a bivariate symbology in ArcGIS Pro to expose capacity-versus-demand imbalances.',
     ],
     stat: { value: '74', label: 'bike-rack locations surveyed' },
+    studyFigure: 'racks',
     webmapId: 'c93db6af604041dbba33df9f28541e06',
     tags: ['ArcGIS Online', 'Field Maps', 'Survey', 'Campus'],
     featured: true,
   },
   {
     slug: 'amenity-equity',
-    title: 'Houston Equity of Places',
+    title: 'Equitable Access to Everyday Services',
     tool: 'QGIS',
     date: 'Summer 2025',
     summary:
-      'Correlating amenity density with demographics to surface inequities in access.',
-    description:
-      'This QGIS analysis performs spatial joins to correlate amenity density with Census racial ' +
-      'demographic data across Houston. It revealed that majority-Black neighborhoods house 7.9% ' +
-      'of the population but contain only 1.3% of the city’s grocery stores, a concrete measure ' +
-      'of food-access inequity that targeted planning and retail incentives could address.',
+      'Which neighborhoods have nearby grocery stores, playgrounds, and other everyday services?',
+    description: `Of the 150 grocery stores I mapped in Harris County, two were in majority-Black census block groups. About 7.9% of the county’s population lived in those block groups.
+
+I joined locations for five types of amenities to Census demographics in QGIS. Grocery stores showed the widest gap. Counting what falls inside a neighborhood gives one measure of access. It leaves open how far people travel to shop across a neighborhood boundary.`,
     highlights: [
       'Performed spatial joins in QGIS to correlate amenity density with Census demographics.',
       'Found majority-Black neighborhoods house 7.9% of people but only 1.3% of grocery stores.',
     ],
     stat: { value: '1.3%', label: 'of grocery stores in majority-Black neighborhoods (7.9% of pop.)' },
-    mapEmbed: '',
+    images: [{src:'/images/projects/places.jpeg', alt:'Grocery stores mapped against the share of Black residents in Harris County census block groups. The two highlighted stores are a Kroger and a Fiesta Mart.'}],
     link: { href: '/research/houston-equity-of-places.pdf', label: 'View the analysis (PDF)' },
     tags: ['QGIS', 'Equity', 'Census', 'Houston'],
     featured: true,
@@ -258,14 +229,10 @@ export const projects: Project[] = [
     tool: 'ArcGIS Pro',
     date: 'Fall 2025',
     summary:
-      'A 3D index combining earthquake hazard and population exposure to rank Istanbul’s districts by risk.',
-    description:
-      'A 3D analytical map that ranks Istanbul’s districts by seismic vulnerability to help ' +
-      'prioritize disaster preparedness. The Vulnerability Index combines a hazard score, the peak ' +
-      'ground-shaking intensity (Spectral Acceleration) projected for a full North Anatolian Fault ' +
-      'rupture under the official worst-case scenario, with an exposure score based on each ' +
-      'district’s 2022 population. Multiplying the two surfaces the districts that face both intense ' +
-      'shaking and dense population, shown as the tallest, deepest-red polygons.',
+      'Where would the strongest ground shaking coincide with a large population?',
+    description: `I combined the ground shaking projected for a full rupture of the North Anatolian Fault with the 2022 population of each Istanbul district.
+
+I multiplied the hazard score by the population exposure score and mapped the resulting index in ArcGIS Pro. The highest red shapes show districts where the two overlap most strongly. The index compares districts under one scenario. It cannot predict the damage to individual buildings.`,
     highlights: [
       'Combined hazard (projected ground shaking) and exposure (2022 district population) into one vulnerability index.',
       'Modeled the official worst-case North Anatolian Fault rupture scenario using Spectral Acceleration.',
@@ -278,7 +245,6 @@ export const projects: Project[] = [
       href: 'https://www.arcgis.com/apps/mapviewer/index.html?layers=1d66d380bfbb4895b41ef16cae2f6f4d',
       label: 'Open the interactive map',
     },
-    imageAside: true,
     tags: ['ArcGIS Pro', '3D Visualization', 'Seismic Risk', 'Istanbul'],
     featured: true,
   },
@@ -289,11 +255,9 @@ export const projects: Project[] = [
     date: 'Fall 2025',
     summary:
       'A cartographic map tracing NASA’s Perseverance rover path across Jezero Crater on Mars.',
-    description:
-      'A cartographic project mapping the path of NASA’s Perseverance rover across Jezero Crater ' +
-      'on Mars, traced over planetary satellite imagery (USGS, NASA/JPL, ESA, HRSC, and Esri Mars ' +
-      'basemaps). The map follows the rover’s route through an ancient river delta and is laid out ' +
-      'as a print-quality cartographic product with scale bar, inset, and source attribution.',
+    description: `I traced the route of NASA’s Perseverance rover across an ancient river delta in Jezero Crater. The map pairs a cyan line with satellite imagery so you can follow changes in direction across the terrain.
+
+I designed it for print in ArcGIS Pro, using imagery and basemaps from USGS, NASA/JPL, ESA, HRSC, and Esri.`,
     highlights: [
       'Traced the Perseverance rover’s route across Jezero Crater over Mars satellite imagery.',
       'Produced a print-quality cartographic layout with scale, inset, and source attribution.',
@@ -301,7 +265,6 @@ export const projects: Project[] = [
     images: [
       { src: '/images/projects/mars-rover-path.jpg', alt: 'Cartographic map of NASA’s Perseverance rover path traced in cyan across the Jezero Crater delta on Mars, with scale bar, north arrow, and inset.' },
     ],
-    imageAside: true,
     tags: ['ArcGIS Pro', 'Cartography', 'Mars', 'Planetary'],
     featured: true,
   },
@@ -312,14 +275,11 @@ export const projects: Project[] = [
     date: 'Spring 2025',
     summary:
       'A heatmap of 13,000 geotagged photos from my semester abroad, layered with GPX tracks from two long-distance bike tours.',
-    description:
-      'For this project I mapped my own “photographic footprint” from a semester studying abroad ' +
-      'in the Netherlands. Using a macOS command-line tool, I extracted the latitude and longitude ' +
-      'metadata from all 13,000 images in my photo library, then loaded the points into Kepler.gl ' +
-      'to build a density heatmap. The hotspots immediately revealed where I spent my time, in ' +
-      'cities like Amsterdam, Rotterdam, and Utrecht. Noticing the heatmap traced my long-distance ' +
-      'rides, I overlaid GPX data from two cycling trips, the Tour De Nederland and Tour De ' +
-      'Flanders, combining a density layer of everyday life with line data from specific events.',
+    description: `When I finished my exchange semester in Amsterdam, I had 13,000 geotagged photos. I wanted to see what those pictures could tell me without looking at a single one.
+
+I extracted the coordinates on my Mac and mapped their density in Kepler.gl. Amsterdam, Rotterdam, and Utrecht stood out immediately. So did the strings of photographs between cities.
+
+I laid the GPS tracks from my Tour de Nederland and Tour de Flanders rides over the map. The tracks show where I rode. The photographs show where I stopped to look.`,
     highlights: [
       'Extracted GPS metadata from 13,000 personal photos using a macOS command-line tool.',
       'Built a density heatmap in Kepler.gl, surfacing hotspots in Amsterdam, Rotterdam, and Utrecht.',
@@ -329,7 +289,6 @@ export const projects: Project[] = [
     images: [
       { src: '/images/projects/netherlands-photo-heatmap.jpg', alt: 'Heatmap of the Netherlands showing density of 13,000 geotagged photos in yellow, with two bike-tour routes overlaid as lines.' },
     ],
-    imageAside: true,
     tags: ['Kepler.gl', 'Heatmap', 'Personal Data', 'Netherlands'],
     featured: true,
   },
@@ -340,13 +299,11 @@ export const projects: Project[] = [
     date: 'Fall 2025',
     summary:
       'A walkability analysis of my old Amsterdam neighborhood, mapping what is reachable on foot in 5, 10, and 15 minutes.',
-    description:
-      'Using OpenStreetMap data, I analyzed the walkability of my old neighborhood, Diemen-Zuid in ' +
-      'Amsterdam. Starting from my former apartment, I ran a network analysis in ArcGIS Pro to ' +
-      'generate isochrones (service areas) for 5, 10, and 15-minute walking times, then overlaid ' +
-      'OSM amenity data, including grocery stores, cafes, and pharmacies, to visualize what is ' +
-      'truly accessible on foot. The result is a benchmark for the 15-minute neighborhood: the ' +
-      'kind of everyday walkability that car-oriented cities like Houston could plan toward.',
+    description: `I started at the apartment where I lived during my semester in Amsterdam. How far could I actually get in five, ten, or fifteen minutes on foot?
+
+I built a pedestrian network from OpenStreetMap in ArcGIS Pro, then calculated walking times along the streets and paths. I added grocery stores, cafés, and pharmacies to see which everyday errands fit inside each band.
+
+I think about those walks when I map access to services in Houston.`,
     highlights: [
       'Generated 5, 10, and 15-minute walking isochrones from a single origin with ArcGIS Network Analyst.',
       'Built the pedestrian network from OpenStreetMap data.',
@@ -355,7 +312,6 @@ export const projects: Project[] = [
     images: [
       { src: '/images/projects/diemen-zuid-walkability.jpg', alt: 'Walkability map of Diemen-Zuid, Amsterdam showing 5, 10, and 15-minute walking isochrones around an apartment with grocery, cafe, and pharmacy locations.' },
     ],
-    imageAside: true,
     tags: ['ArcGIS Pro', 'Network Analysis', 'Walkability', 'OSM', 'Amsterdam'],
     featured: true,
   },
@@ -365,18 +321,12 @@ export const projects: Project[] = [
     tool: 'Python',
     date: 'Spring 2026',
     summary:
-      'A survey-based data portrait exploring whether commute burden shapes civic engagement among UH undergraduates.',
-    description:
-      'A Data & Society collaboration with Kaylee Gallardo investigating whether commute burden ' +
-      'affects civic engagement among University of Houston undergraduates. We designed and ' +
-      'distributed an original undergraduate survey, then cleaned and analyzed the responses from ' +
-      '41 students. I led the transportation side in Python and built two visual “data ' +
-      'portraits” that tell the story: “The Road to Campus,” a branching road map where students ' +
-      'fork by residence and transport mode (road length encodes average commute, width encodes ' +
-      'number of riders), and “Constellations of Civic Life,” a star map plotting each student by ' +
-      'commute time and civic-engagement index. The analysis found essentially no correlation ' +
-      'between commute time and civic engagement (r = 0.08), suggesting a long commute does not, ' +
-      'on its own, pull students away from civic life.',
+      'Do students with longer trips to campus take part in civic life less often?',
+    description: `Kaylee Gallardo and I surveyed 41 University of Houston undergraduates for a Data & Society project. We asked how students travel to campus and how they participate in civic life.
+
+I drew the first portrait in Python. Each fork groups students by where they live and how they get to class. A wider road means more students take it. A longer one means more time on the way to campus.
+
+In the second portrait, each student is a star. We compared commute time with an index of civic engagement. In this small sample there was little evidence of a linear relationship between the two (r = 0.08, p = 0.74).`,
     highlights: [
       'Designed and distributed an original undergraduate survey; cleaned and analyzed 41 responses in Python.',
       'Built “The Road to Campus,” a branching road-map portrait encoding commute time and ridership by transport mode.',

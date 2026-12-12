@@ -1,0 +1,65 @@
+---
+interface Props {
+  image: { src: string; alt: string };
+  eager?: boolean;
+}
+const { image, eager = false } = Astro.props;
+---
+
+<figure class="plate">
+  <a href={image.src} aria-label={"Enlarge image. " + image.alt} class="enlarge">
+    <img alt={image.alt} src={image.src} loading={eager ? "eager" : "lazy"} />
+    <span aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        width="21"
+        height="21"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.65"
+      >
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6M10 6v8M6 10h8" />
+      </svg>
+    </span>
+  </a>
+  <figcaption>{image.alt}</figcaption>
+</figure>
+<style>
+  .plate {
+    min-width: 0;
+  }
+  .enlarge {
+    display: block;
+    position: relative;
+    cursor: zoom-in;
+  }
+  .enlarge img {
+    width: 100%;
+    max-height: 78svh;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .enlarge span {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--paper);
+    border: 1px solid #17181533;
+  }
+  .enlarge:hover span {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  figcaption {
+    font-size: 0.91rem;
+    line-height: 1.5;
+    margin-top: 0.85rem;
+    color: var(--secondary);
+    max-width: 66ch;
+  }
+</style>
