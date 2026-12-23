@@ -1,16 +1,10 @@
 ---
 // Half of severe crashes fall on 2.0% of street-miles. Computed from the dashboard's
 // segment table (146.9 of 7,336.6 miles, October 2026 data): segments ranked by severe crashes per mile, freeways excluded.
-interface Props {
-  /** Short version for the homepage. */
-  compact?: boolean;
-}
-const { compact = false } = Astro.props;
-const Heading = compact ? "p" : "h3";
 ---
 
-<figure class:list={["share", { compact }]}>
-  <Heading class="title">Half of the severe crashes happen on 2% of the street-miles</Heading>
+<figure class="share">
+  <h3 class="title">Half of the severe crashes happen on 2% of the street-miles</h3>
   <p>Severe crashes</p>
   <div class="strip" role="img" aria-label="50 percent of severe crashes">
     <div style="width:50%"></div>
@@ -19,7 +13,7 @@ const Heading = compact ? "p" : "h3";
   <div class="strip" role="img" aria-label="2 percent of street-miles">
     <div style="width:2%"></div>
   </div>
-  <figcaption hidden={compact}>
+  <figcaption>
     Houston streets ranked by deaths and serious-injury crashes per mile, 2016 to 2026. Freeways are
     excluded. Nearly nine in ten street-miles had no severe crash in that period.
   </figcaption>
@@ -49,14 +43,6 @@ const Heading = compact ? "p" : "h3";
   .strip div {
     height: 100%;
     background: var(--red);
-  }
-  .compact .title {
-    font-size: clamp(1.25rem, 1.6vw, 1.6rem);
-    margin-bottom: 1rem;
-  }
-  .compact .strip {
-    height: 2.2rem;
-    margin: 0.3rem 0 0.8rem;
   }
   figcaption {
     font-size: 0.94rem;
