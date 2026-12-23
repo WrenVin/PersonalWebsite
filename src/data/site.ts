@@ -1,6 +1,6 @@
 export const site = {
   name: 'Vincent Wren',
-  tagline: 'Urban Planning · GIS & Spatial Analysis · Computer Science',
+  tagline: 'Urban planning and spatial analysis',
   intro: 'I’m a computer science student at the University of Houston. My work explores how street design and public investment shape everyday travel.',
   location: 'Houston, TX',
   email: 'wrenvin@gmail.com',
@@ -113,12 +113,12 @@ export const experience: Experience[] = [
     ],
   },
   {
-    org: 'Pharis Fellowship · UH Honors College & HPE Data Science Institute',
-    role: 'Research Fellow',
+    org: 'Pharis Fellowship',
+    role: 'Research Fellow, UH Honors College & HPE Data Science Institute',
     dates: 'May 2026 – Aug 2026',
     location: 'Houston, TX',
     notes: [
-      'Built and maintain the Houston Crash Data Dashboard with Council Member Panzarella’s office. The public can search 421,000+ crash records across 66,900 street segments by street, district, neighborhood, and travel mode.',
+      'Built the Houston Crash Data Dashboard with Council Member Panzarella’s office. The public can search 421,000+ crash records across 66,900 street segments by street, district, neighborhood, and travel mode.',
       'Quantified crash concentration: half of Houston’s traffic deaths and serious injuries occur on 2% of street-miles.',
       'Developed a proactive street-design risk model (negative binomial regression with computer-vision features from street imagery) that captured 51% of held-out severe crashes vs 46% for the City’s High Injury Network at matched mileage.',
       'Identified roughly 300 miles of streets outside Houston’s High Injury Network where the model indicated elevated crash risk.',
@@ -156,16 +156,11 @@ export type Leadership = {
   dates: string;
   note: string;
   link?: { href: string; label: string };
+  /** Listed under “Earlier roles” on the homepage. */
+  earlier?: boolean;
 };
 
 export const leadership: Leadership[] = [
-  {
-    org: 'CEA CAPA',
-    role: 'Alumni Ambassador · Featured National Storyteller',
-    dates: 'Feb 2026',
-    note: 'Published a featured narrative on Dutch cycling infrastructure and study abroad for The Forum Annual Conference.',
-    link: { href: '/writing/cea-transformation.jpg', label: 'Read “Transformation”' },
-  },
   {
     org: 'No Higher No Wider I-10',
     role: 'Founding Member & Website Manager',
@@ -174,16 +169,17 @@ export const leadership: Leadership[] = [
     link: { href: '/projects/no-higher-no-wider-i10/', label: 'About the campaign' },
   },
   {
-    org: 'CodeCoogs',
-    role: 'Events Coordinator Intern',
-    dates: 'Sep 2024 – Dec 2024',
-    note: 'Managed room bookings and scheduling for the university’s competitive programming organization.',
-  },
-  {
     org: 'BikeHouston',
     role: 'GearShifter Advocate & Volunteer',
     dates: 'Jan 2024 – Present',
     note: 'Cleared debris from bike lanes and helped build a dashboard that maps Houston’s cycling network and crashes.',
+  },
+  {
+    org: 'CEA CAPA',
+    role: 'Alumni Ambassador and Featured National Storyteller',
+    dates: 'Feb 2026',
+    note: 'Published a featured narrative on Dutch cycling infrastructure and study abroad for The Forum Annual Conference.',
+    link: { href: '/writing/transformation/', label: 'Read “Transformation”' },
   },
   {
     org: 'Gehl',
@@ -192,22 +188,32 @@ export const leadership: Leadership[] = [
     note: 'Collected observational data for the Downtown Houston Public Life Survey.',
   },
   {
+    org: 'CodeCoogs',
+    role: 'Events Coordinator Intern',
+    dates: 'Sep 2024 – Dec 2024',
+    note: 'Managed room bookings and scheduling for the university’s competitive programming organization.',
+    earlier: true,
+  },
+  {
     org: 'CougarCS',
     role: 'Tutor',
     dates: 'Aug 2023 – Aug 2024',
     note: 'Tutored students in introductory Python and C++ courses at the University of Houston.',
+    earlier: true,
   },
   {
-    org: 'FIRST Robotics Competition · Team 5892 Energy HEROs',
+    org: 'FIRST Robotics Competition, Team 5892 Energy HEROs',
     role: 'Captain & Programming Lead',
     dates: 'Oct 2021 – May 2023',
     note: 'Led the team to the State competition and won the FRC Autonomous Award; wrote the Java code controlling the robot.',
+    earlier: true,
   },
   {
     org: 'NASA High School Aerospace Scholars',
     role: 'Omega Team Lead',
     dates: 'Oct 2021 – Feb 2022',
     note: 'Led an eight-person team designing a lunar south-pole habitat as part of an Artemis-focused program.',
+    earlier: true,
   },
 ];
 
@@ -238,7 +244,7 @@ export const education = [
     org: 'University of Houston',
     detail: 'Honors B.S. in Computer Science, minors in Architecture and Data & Society',
     dates: 'Expected May 2027',
-    note: 'GPA 3.69',
+    note: 'GPA 3.74',
   },
   {
     org: 'Vrije Universiteit Amsterdam',

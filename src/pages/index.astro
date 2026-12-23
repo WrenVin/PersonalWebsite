@@ -71,14 +71,16 @@ import {
         <img
           class="photo"
           loading="lazy"
-          src="/images/hovenring.webp"
+          src="/images/hovenring-1100.webp"
+          srcset="/images/hovenring-1100.webp 1100w, /images/hovenring.webp 2048w"
+          sizes="(max-width: 800px) 90vw, 40vw"
           width="2048"
           height="1536"
           alt="Vincent with his touring bike on the Hovenring cycle bridge in Eindhoven."
         />
         <figcaption>
           The Hovenring in Eindhoven, 2025.{" "}
-          <a class="text-link" href="/writing/cea-transformation.jpg">
+          <a class="text-link" href="/writing/transformation/">
             A short essay on cycling 830 miles around the Netherlands
           </a>
         </figcaption>
@@ -111,57 +113,40 @@ import {
               <span class="kicker">{job.dates}</span>
               <h3>{job.org}</h3>
               <span>
-                {job.role} · {job.location}
+                {job.role}. {job.location}
               </span>
             </summary>
-            <ul>
+            <ul class="plain">
               {job.notes.map((n) => (
                 <li>{n}</li>
               ))}
             </ul>
           </details>
         ))}
-        <details id="education">
-          <summary>
-            <h3>Education &amp; awards</h3>
-          </summary>
-          {education.map((ed) => (
-            <div class="row">
-              <strong>{ed.org}</strong>
-              <p>
-                {ed.detail}
-                <br />
-                {ed.dates} {ed.note ? " · " + ed.note : ""}
-              </p>
-            </div>
-          ))}
-          <ul>
+        <a class="text-link resume" href={site.resume}>
+          Full résumé (PDF)
+        </a>
+      </div>
+    </section>
+    <section class="group split" id="education">
+      <h2>Education</h2>
+      <div>
+        {education.map((ed) => (
+          <div class="school">
+            <p class="kicker">{ed.dates}</p>
+            <h3>{ed.org}</h3>
+            <p>{ed.detail}</p>
+            {ed.note && <p>{ed.note}</p>}
+          </div>
+        ))}
+        <div class="school">
+          <h3>Awards</h3>
+          <ul class="plain awards">
             {honors.map((h) => (
               <li>{h}</li>
             ))}
           </ul>
-        </details>
-        <details id="leadership">
-          <summary>
-            <h3>Leadership &amp; community</h3>
-          </summary>
-          {leadership.map((i) => (
-            <div class="row">
-              <span class="kicker">{i.dates}</span>
-              <p>
-                <strong>{i.org}</strong> · {i.role}
-              </p>
-              <p>
-                {i.note}{" "}
-                {i.link && (
-                  <a class="text-link" href={i.link.href}>
-                    {i.link.label}
-                  </a>
-                )}
-              </p>
-            </div>
-          ))}
-        </details>
+        </div>
         <details id="skills">
           <summary>
             <h3>Skills &amp; languages</h3>
@@ -173,9 +158,40 @@ import {
             </div>
           ))}
         </details>
-        <a class="text-link resume" href={site.resume}>
-          Full résumé (PDF)
-        </a>
+      </div>
+    </section>
+    <section class="group split" id="leadership">
+      <h2>Community</h2>
+      <div>
+        {leadership.filter((i) => !i.earlier).map((i) => (
+          <div class="school">
+            <p class="kicker">{i.dates}</p>
+            <h3>{i.org}</h3>
+            <p class="role">{i.role}</p>
+            <p>
+              {i.note}{" "}
+              {i.link && (
+                <a class="text-link" href={i.link.href}>
+                  {i.link.label}
+                </a>
+              )}
+            </p>
+          </div>
+        ))}
+        <details>
+          <summary>
+            <h3>Earlier roles</h3>
+          </summary>
+          {leadership.filter((i) => i.earlier).map((i) => (
+            <div class="row">
+              <span class="kicker">{i.dates}</span>
+              <p>
+                <strong>{i.org}</strong>, {i.role}
+              </p>
+              <p>{i.note}</p>
+            </div>
+          ))}
+        </details>
       </div>
     </section>
   </div>
@@ -309,16 +325,29 @@ import {
     color: var(--red);
   }
   ul {
-    margin: 1.1rem 0 0 0;
-    padding-left: 1.08rem;
     color: var(--soft);
     max-width: 65ch;
   }
-  li {
-    padding-left: 0.3rem;
+  .school {
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--line);
   }
-  li + li {
-    margin-top: 0.55rem;
+  .school:first-child {
+    padding-top: 0;
+  }
+  .school p:not(.kicker, .role) {
+    margin-top: 0.45rem;
+    color: var(--soft);
+  }
+  .school .role {
+    margin-top: 0.35rem;
+  }
+  .school .kicker + h3,
+  .school .kicker {
+    margin-top: 0;
+  }
+  .awards li + li {
+    margin-top: 0.35rem;
   }
   .row {
     margin-top: 1.35rem;

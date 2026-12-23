@@ -1,0 +1,371 @@
+---
+// The October 30, 2025 count of all 74 racks. Positions are metres on a north-up
+// map (see README). Circle area is proportional to spaces, and the filled area to
+// the bikes and scooters parked there, on the same scale.
+import racks from "../data/racks.json";
+interface Props {
+  /** Drawing only, for the homepage card. */
+  still?: boolean;
+}
+const { still = false } = Astro.props;
+const K = 4.1;
+const marks = racks.map((r) => {
+  const used = r.bikes + r.scooters;
+  return {
+    ...r,
+    used,
+    outer: +(K * Math.sqrt(r.spaces)).toFixed(1),
+    inner: +(K * Math.sqrt(used)).toFixed(1),
+    full: used >= r.spaces,
+  };
+});
+const sum = (list: typeof marks, key: "spaces" | "used") => list.reduce((n, r) => n + r[key], 0);
+const n = (v: number) => v.toLocaleString("en-US");
+const groups = [
+  { id: "all", label: "All racks", list: marks },
+  { id: "full", label: "Full or over", list: marks.filter((r) => r.full) },
+  { id: "empty", label: "Empty", list: marks.filter((r) => !r.used) },
+  { id: "hall", label: "Residence halls", list: marks.filter((r) => r.hall) },
+].map((g) => ({
+  ...g,
+  text: `${g.list.length} racks: ${n(sum(g.list, "used"))} parked, ${n(sum(g.list, "spaces"))} spaces`,
+}));
+---
+
+{still ? (
+  <svg class="still" viewBox="110 300 1260 788" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <image href="/maps/campus.svg" width="1370" height="1200" />
+    {marks.map((r) => (
+      <g class:list={["rack", { full: r.full }]}>
+        <circle class="outer" cx={r.x} cy={r.y} r={r.outer} />
+        {r.used > 0 && <circle class="inner" cx={r.x} cy={r.y} r={r.inner} />}
+      </g>
+    ))}
+  </svg>
+) : (
+  <figure class="racks" data-rack-map>
+    <div class="filters" role="group" aria-label="Highlight racks">
+      {groups.map((g, i) => (
+        <button type="button" data-group={g.id} data-text={g.text} aria-pressed={i === 0 ? "true" : "false"}>
+          {g.label}
+        </button>
+      ))}
+    </div>
+    <div class="map">
+      <svg
+        viewBox="0 0 1370 1200"
+        role="img"
+        aria-label="Map of the University of Houston campus with 74 bike racks. Six racks at the library and classroom buildings are full or over capacity. The largest racks, at the residence halls to the south, are nearly empty."
+      >
+        <image href="/maps/campus.svg" width="1370" height="1200" />
+        {marks.map((r) => (
+          <g
+            class:list={["rack", "all", { full: r.full, empty: !r.used, hall: r.hall }]}
+            data-x={r.x}
+            data-y={r.y}
+            data-r={r.outer}
+            data-text={`${r.name}: ${r.used} parked, ${r.spaces} spaces`}
+          >
+            <circle class="outer" cx={r.x} cy={r.y} r={r.outer} />
+            {r.used > 0 && <circle class="inner" cx={r.x} cy={r.y} r={r.inner} />}
+          </g>
+        ))}
+        <g class="places">
+          <text x="872" y="636">Library</text>
+          <text x="600" y="296" text-anchor="middle">Science classrooms</text>
+          <text x="842" y="1060" text-anchor="middle">Cougar Village</text>
+          <text x="585" y="972" text-anchor="middle">The Quad</text>
+        </g>
+        <circle class="cursor" r="0" />
+        <path class="scale" d="M1130 1160v14h200v-14" />
+        <text x="1230" y="1150" text-anchor="middle">200 m</text>
+      </svg>
+      <p class="readout" aria-live="polite">{groups[0].text}</p>
+    </div>
+    <figcaption>
+      <span class="legend">
+        <span class="key ring">Spaces</span>
+        <span class="key blue">Parked</span>
+        <span class="key red">Parked, rack full or over capacity</span>
+      </span>
+      <p>
+        Bikes and scooters counted at every rack on Thursday, October 30, 2025, between noon and 2 p.m.
+        Circle area shows the number of spaces. Point to a rack for its count.
+      </p>
+      <details>
+        <summary>All 74 counts</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="Rack counts">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Rack</th>
+                <th scope="col">Spaces</th>
+                <th scope="col">Bikes</th>
+                <th scope="col">Scooters</th>
+              </tr>
+            </thead>
+            <tbody>
+              {marks.map((r) => (
+                <tr>
+                  <th scope="row">{r.name}</th>
+                  <td>{r.spaces}</td>
+                  <td>{r.bikes}</td>
+                  <td>{r.scooters}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <small>Buildings © <a class="text-link" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
+    </figcaption>
+  </figure>
+)}
+<script>
+  document.querySelectorAll<HTMLElement>("[data-rack-map]").forEach((figure) => {
+    const svg = figure.querySelector<SVGSVGElement>(".map svg")!;
+    const readout = figure.querySelector<HTMLElement>(".readout")!;
+    const cursor = figure.querySelector<SVGCircleElement>(".cursor")!;
+    const buttons = [...figure.querySelectorAll<HTMLButtonElement>("[data-group]")];
+    const racks = [...figure.querySelectorAll<SVGGElement>(".rack")].map((el) => ({
+      el,
+      x: Number(el.dataset.x),
+      y: Number(el.dataset.y),
+      r: Number(el.dataset.r),
+    }));
+    let group = buttons[0];
+    function clear() {
+      cursor.setAttribute("r", "0");
+      readout.textContent = group.dataset.text!;
+    }
+    function choose(button: HTMLButtonElement) {
+      group = button;
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+      racks.forEach(({ el }) => el.classList.toggle("dim", !el.classList.contains(button.dataset.group!)));
+      clear();
+    }
+    buttons.forEach((b) => b.addEventListener("click", () => choose(b)));
+    function point(e: PointerEvent) {
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
+      const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+      // Prefer the smallest rack under the pointer, then the closest one nearby.
+      const reach = 22 / matrix.a;
+      const hit = racks
+        .filter(({ el }) => !el.classList.contains("dim"))
+        .map((r) => ({ ...r, d: Math.hypot(r.x - at.x, r.y - at.y) }))
+        .filter((r) => r.d <= Math.max(r.r, reach))
+        .sort((a, b) => Math.max(a.d, a.r) - Math.max(b.d, b.r))[0];
+      if (!hit) return clear();
+      cursor.setAttribute("cx", String(hit.x));
+      cursor.setAttribute("cy", String(hit.y));
+      cursor.setAttribute("r", String(hit.r + 5));
+      readout.textContent = hit.el.dataset.text!;
+    }
+    svg.addEventListener("pointermove", point);
+    svg.addEventListener("pointerdown", point);
+    svg.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") clear();
+    });
+  });
+</script>
+<style>
+  .racks {
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .map {
+    position: relative;
+    background: #f1f1ea;
+    box-shadow: inset 0 0 0 1px #33302838;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+  }
+  .still {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    background: #f1f1ea;
+  }
+  .outer {
+    fill: #ffffffb8;
+    stroke: #6f716a;
+    stroke-width: 1.8;
+  }
+  .inner {
+    fill: var(--blue);
+  }
+  .full .inner {
+    fill: var(--red);
+  }
+  .full .outer {
+    fill: none;
+    stroke: var(--paper);
+  }
+  .rack {
+    transition: opacity 0.2s;
+  }
+  .dim {
+    opacity: 0.1;
+  }
+  .cursor {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 4;
+    pointer-events: none;
+  }
+  .scale {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+  text {
+    font: 500 24px var(--sans);
+    fill: var(--ink);
+  }
+  .places text {
+    font-weight: 600;
+    stroke: #f1f1ea;
+    stroke-width: 6px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    pointer-events: none;
+  }
+  .readout {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+    max-width: calc(100% - 1.5rem);
+    padding: 0.35rem 0.7rem;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    font-size: 0.93rem;
+    font-weight: 550;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .filters {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 0.9rem;
+    border: 1px solid var(--ink);
+  }
+  button {
+    flex: 1 0 auto;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.93rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  button + button {
+    border-left: 1px solid var(--ink);
+  }
+  button:hover {
+    background: #e6e6df;
+  }
+  button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  button:focus-visible {
+    position: relative;
+    z-index: 2;
+  }
+  figcaption {
+    margin-top: 0.95rem;
+    color: var(--soft);
+    line-height: 1.5;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.3rem;
+    margin-bottom: 0.7rem;
+    font-size: 0.93rem;
+    color: var(--ink);
+  }
+  .key::before {
+    content: "";
+    display: inline-block;
+    width: 0.85rem;
+    height: 0.85rem;
+    margin-right: 0.45rem;
+    border-radius: 50%;
+    vertical-align: -0.08em;
+    background: var(--swatch, transparent);
+  }
+  .ring::before {
+    border: 1.5px solid #6f716a;
+  }
+  .blue {
+    --swatch: var(--blue);
+  }
+  .red {
+    --swatch: var(--red);
+  }
+  details {
+    margin-top: 0.85rem;
+  }
+  summary {
+    font-weight: 550;
+    color: var(--ink);
+  }
+  .scroll {
+    max-height: 22rem;
+    margin-top: 0.7rem;
+    overflow: auto;
+    border-block: 1px solid var(--line);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 0.4rem 0.6rem 0.4rem 0;
+    text-align: right;
+    font-weight: 400;
+    border-bottom: 1px solid var(--line);
+  }
+  th:first-child {
+    text-align: left;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 550;
+  }
+  small {
+    display: block;
+    margin-top: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--secondary);
+  }
+  @container (max-width: 480px) {
+    .filters {
+      width: 100%;
+    }
+    button {
+      flex: 1 1 auto;
+      padding: 0.45rem 0.4rem;
+      font-size: 0.84rem;
+    }
+    text {
+      font-size: 40px;
+    }
+    .readout {
+      left: 0.5rem;
+      top: 0.5rem;
+      font-size: 0.86rem;
+    }
+  }
+</style>

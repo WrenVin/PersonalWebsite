@@ -99,7 +99,7 @@ const studies = [
     </nav>
     <figcaption>
       <span>Central Houston</span>
-      <span>© <a class="text-link" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · City of Houston</span>
+      <span>© <a class="text-link" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, City of Houston</span>
     </figcaption>
   </figure>
   <nav class="regional" aria-label="Houston area studies">
@@ -108,17 +108,6 @@ const studies = [
       <a href={`/projects/${slug}/`}>
         <span class="kicker">{area}</span>
         <span class="name">{name}</span>
-        <svg
-          width="21"
-          height="21"
-          viewBox="0 0 22 22"
-          aria-hidden="true"
-          stroke="currentColor"
-          stroke-width="1.5"
-          fill="none"
-        >
-          <path d="M2 11h17M12 4l7 7-7 7" />
-        </svg>
       </a>
     ))}
   </nav>
@@ -137,8 +126,6 @@ const studies = [
   }
   .regional a {
     display: grid;
-    grid-template-columns: auto 1.5rem;
-    align-items: center;
     gap: 0.3rem 1rem;
     padding: clamp(0.78rem, 1.55vw, 1.7rem) 0;
     border-top: 1px solid var(--line);
@@ -153,10 +140,6 @@ const studies = [
   .regional .name {
     font: 460 clamp(1.35rem, 1.85vw, 2.1rem)/1.18 var(--serif);
     letter-spacing: -0.017em;
-  }
-  .regional svg {
-    grid-column: 2;
-    grid-row: 1/3;
   }
   @media (max-width: 780px) {
     .local {
@@ -250,9 +233,8 @@ const studies = [
     border-top: 1px solid var(--line);
   }
   .place {
-    font: 500 clamp(0.71rem, 1.97cqw, 0.87rem)/1.2 var(--mono);
-    text-transform: uppercase;
-    letter-spacing: 0.045em;
+    font: 500 clamp(0.76rem, 2.1cqw, 0.93rem)/1.2 var(--sans);
+    letter-spacing: 0;
     color: var(--red);
     display: block;
     margin-bottom: 0.2rem;
@@ -302,7 +284,6 @@ const studies = [
       display: none;
     }
     .place {
-      letter-spacing: 0.02em;
       margin-bottom: 0.15rem;
     }
     .campus .label {

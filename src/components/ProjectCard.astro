@@ -1,4 +1,5 @@
 ---
+import RackMap from "./RackMap.astro";
 import { selection, topics, year } from "../data/portfolio";
 interface Props {
   item: (typeof selection)[number];
@@ -9,13 +10,12 @@ const { project, crop, slug, cover, caption } = item;
 
 <a href={"/projects/" + slug + "/"} class="tile">
   <div class={"frame " + crop}>
-    <img
-      alt=""
-      src={cover.startsWith("/") ? cover : "/images/projects/" + cover}
-      loading="eager"
-    />
-    {crop === "vision" && <img alt="" src="/maps/design.webp" />}
-    {crop === "vision" && <span class="attribution">© OpenStreetMap contributors</span>}
+    {crop === "racks" ? (
+      <RackMap still />
+    ) : (
+      <img alt="" src={"/images/projects/" + cover} loading="lazy" />
+    )}
+    {crop === "racks" && <span class="attribution">© OpenStreetMap contributors</span>}
   </div>
   <div class="meta kicker">
     <span>{topics[slug]}</span>
@@ -63,10 +63,6 @@ const { project, crop, slug, cover, caption } = item;
     font-size: 0.72rem;
     background: #ffffffeb;
     color: var(--ink);
-  }
-  .vision {
-    --scale: 1.8;
-    --pos: 50% 50%;
   }
   .campus {
     --scale: 1.71;

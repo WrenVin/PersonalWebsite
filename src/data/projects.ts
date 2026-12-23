@@ -14,7 +14,7 @@ export type Project = {
   /** Public ArcGIS web map item id, rendered with the ArcGIS Maps SDK 4.x. Preferred. */
   webmapId?: string;
   /** For restricted ArcGIS items, show a local graphic and a direct link. */
-  studyFigure?: 'land' | 'racks';
+  studyFigure?: 'land';
   /** Full iframe URL for StoryMaps / Experience Builder / web scenes. */
   mapEmbed?: string;
   /**
@@ -52,13 +52,13 @@ Houston’s High Injury Network identifies streets where crashes have killed or 
 
 A negative binomial regression model combined street characteristics with features extracted from 59,261 street images using computer vision. The model used crash records through 2021 for training and a separate set from 2023 to mid-2026 for testing. A second test left out entire council districts to see how well the model performed in unfamiliar neighborhoods.
 
-At equal mileage, the streets the model flagged accounted for 51% of severe crashes in the test period, compared with 46% for the city’s network. During that period, 574 severe crashes occurred on streets the model flagged outside the city’s network.
+At equal mileage, the streets the model flagged accounted for 51% of severe crashes in the test period, compared with 46% for the city’s network. That gap is within the range of sampling uncertainty, so the study concludes that the two maps performed comparably. Each finds streets the other misses. During the test period, 574 severe crashes occurred on streets the model flagged outside the city’s network.
 
 The interactive map compares the city’s 2022 network with a proposal developed after testing. This final proposal, the Concept Proactive Safety Network, uses the full dataset to group high-risk segments into corridors. It shares 304 miles with the city’s network and adds 301 miles.
 
 The Pharis Fellowship at the University of Houston Honors College and HPE Data Science Institute supported this work in partnership with the office of Council Member Joseph Panzarella. The Transportation Research Board accepted the resulting single-author paper for presentation at its 2027 Annual Meeting.`,
     highlights: [
-      'Built and maintain a public citywide dashboard making 421,679 crash records across 66,922 street segments explorable by street, district, neighborhood, mode, and time.',
+      'Built a public citywide dashboard making 421,679 crash records across 66,922 street segments explorable by street, district, neighborhood, mode, and time.',
       'Modeled crash risk from street design: negative binomial regression plus computer-vision features (SegFormer, Faster R-CNN) from 59,261 street images.',
       'Validated spatially and temporally: the design model captured 51% of held-out severe crashes vs 46% for the City’s High Injury Network.',
       'Identified roughly 300 miles of high-risk streets missing from the official network, where 574 severe crashes later occurred.',
@@ -180,23 +180,30 @@ Those figures count only the ground beneath each parking garage. A separate 3D v
   },
   {
     slug: 'campus-bike-parking',
-    title: 'Campus Bike Parking Utilization Field Survey',
-    tool: 'ArcGIS Online',
-    date: 'Fall 2025',
+    title: 'Enough Racks, Wrong Places',
+    tool: 'ArcGIS Field Maps',
+    date: 'Oct 2025 – Dec 2026',
     summary:
-      'At midday, bike racks at the University of Houston library were over capacity while many near the residence halls sat nearly empty.',
-    description: `A weekday survey around noon recorded capacity and the number of bikes and scooters parked at 74 locations. Mapping both counts together shows where demand exceeds capacity and where spaces sit unused.
+      'A count of every bike rack at the University of Houston found one in five spaces in use, while racks at the library and classroom buildings overflowed.',
+    description: `One Thursday in October 2025, I walked to all 74 bike racks on campus between noon and 2 p.m. and counted what was parked there. The racks held 443 bikes and scooters in 2,248 spaces.
 
-The results point to a possible way to address crowding at the library by moving some racks from the residence halls. This single midday count informed the design of a larger campus study for fall 2026.`,
+Six racks were at or over capacity. All of them were small racks at the library or a classroom building. Thirteen others were empty. Residence halls hold more than half of the spaces on campus, and 13% of those were in use.
+
+In November 2026, I returned to the core of campus. Five sites appeared in both counts. The library went from 30 bikes and scooters to 46 in the same 25 spaces. Across the five sites, the total rose from 78 to 136, and the share that were scooters rose from 62% to 85%.
+
+For a Data & Society course, I turned the counts into a proposal to move existing racks to the places where people already park. It calls for 12 counts of every rack, day and night, before anything moves. Two midday counts show a pattern, but they cannot show how full the residence hall racks get overnight.`,
     highlights: [
-      'Surveyed 74 bike-rack locations with ArcGIS Field Maps at weekday peak (around noon).',
-      'Recorded total capacity and real-time usage, counting both bicycles and scooters.',
-      'Built a bivariate symbology in ArcGIS Pro to expose capacity-versus-demand imbalances.',
+      'Counted bikes and scooters at 74 racks with ArcGIS Field Maps on a weekday between noon and 2 p.m.',
+      'Found 443 bikes and scooters in 2,248 spaces, with six racks at or over capacity and 13 empty.',
+      'Recounted five sites a year later and found 74% more bikes and scooters.',
+      'Proposed a method for deciding which racks to move, based on peak demand and an 85% occupancy target.',
     ],
-    stat: { value: '74', label: 'bike-rack locations surveyed' },
-    studyFigure: 'racks',
-    webmapId: 'c93db6af604041dbba33df9f28541e06',
-    tags: ['ArcGIS Online', 'Field Maps', 'Survey', 'Campus'],
+    stat: { value: '20%', label: 'of 2,248 spaces were in use when six racks were full or overflowing' },
+    images: [
+      { src: '/images/projects/campus-library-rack.jpg', alt: 'Scooters and bikes parked at the M.D. Anderson Library on November 12, 2026.' },
+      { src: '/images/projects/campus-railing-scooters.jpg', alt: 'Scooters locked to a stair railing at the Classroom and Business Building on November 12, 2026. This entrance has no rack.' },
+    ],
+    tags: ['Field Research', 'Survey Design', 'Python', 'Campus Planning'],
     featured: true,
   },
   {
@@ -403,12 +410,12 @@ const FEATURED_ORDER = [
   'vision-zero-houston',
   'bikeshare-equity-siting',
   'commute-civic-engagement',
+  'campus-bike-parking',
   'downtown-land-use',
   'transit-equity-frequency',
   'amenity-equity',
   'diemen-zuid-walkability',
   'midtown-complete-streets',
-  'campus-bike-parking',
   'istanbul-seismic-vulnerability',
   'netherlands-photo-heatmap',
   'mars-rover-mapping',

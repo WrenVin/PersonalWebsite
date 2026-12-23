@@ -1,0 +1,108 @@
+---
+// Charts for individual projects. Every number comes from the project's own source,
+// named beside it.
+import Bars from "./Bars.astro";
+import Concentration from "./Concentration.astro";
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const n = (v: number) => v.toLocaleString("en-US");
+
+// UH counts on October 30, 2025 and November 12, 2026: bikes and scooters, then spaces.
+const sites = [
+  ["M.D. Anderson Library", 30, 25, 46, 25],
+  ["Melcher Hall and Classroom and Business Building", 26, 40, 48, 40],
+  ["Melcher Hall, Student Center side", 6, 40, 20, 40],
+  ["Student Center North", 12, 60, 19, 60],
+  ["Engineering", 4, 34, 3, 40],
+] as const;
+// Research poster, public/research/bikeshare-equity-poster.pdf.
+const reach = [
+  ["East End", 4167, 28553],
+  ["Sixth Ward", 1413, 8996],
+  ["Greater Heights", 5286, 20079],
+] as const;
+---
+
+{slug === "vision-zero-houston" && (
+  <section class="figures" aria-label="Findings">
+    <Concentration />
+    <Bars
+      title="Crash maps look better in hindsight"
+      key1="Crashes from 2023 to mid-2026"
+      key2="Crashes used to draw the map"
+      max={70}
+      rows={[
+        { name: "Risk model", value: 51, label: "51%", tone: "red" },
+        { name: "City’s High Injury Network", value: 46, label: "46%", before: 59, beforeLabel: "from 59%" },
+        { name: "Crash hotspot map", value: 39, label: "39%", before: 64, beforeLabel: "from 64%", tone: "gray" },
+      ]}
+    >
+      Share of Houston’s severe crashes on the 589 miles of street each map flags. The two maps built from past
+      crashes lose ground on new ones. The model’s five-point lead over the city’s network has a 95%
+      interval of −0.2 to 9.8 points. From Figure 2 of the paper.
+    </Bars>
+  </section>
+)}
+{slug === "bikeshare-equity-siting" && (
+  <section class="figures" aria-label="Findings">
+    <Bars
+      title="Coverage grew more than sixfold in the East End and Sixth Ward"
+      key1="Proposed stations"
+      key2="2021 BCycle stations"
+      max={30000}
+      rows={reach.map(([name, was, now]) => ({
+        name,
+        value: now,
+        label: n(now),
+        before: was,
+        beforeLabel: `from ${n(was)}`,
+      }))}
+    >
+      Residents within a five-minute walk of a station in three of the eight neighborhoods studied,
+      when stations are placed to reach the most people. Each neighborhood received stations in
+      proportion to its population.
+    </Bars>
+  </section>
+)}
+{slug === "campus-bike-parking" && (
+  <section class="figures" aria-label="Findings">
+    <Bars
+      title="A year later, the full racks were fuller"
+      key1="November 12, 2026"
+      key2="October 30, 2025"
+      max={200}
+      line={{ at: 100, label: "Full" }}
+      rows={sites.map(([name, a, as, b, bs]) => ({
+        name,
+        value: (100 * b) / bs,
+        label: `${Math.round((100 * b) / bs)}%`,
+        before: (100 * a) / as,
+        beforeLabel: `from ${Math.round((100 * a) / as)}%`,
+        tone: b >= bs ? ("red" as const) : ("blue" as const),
+      }))}
+    >
+      Share of spaces in use at the five sites counted both years, on Thursdays around midday.
+      Engineering had 34 spaces in the first count and 40 in the second.
+    </Bars>
+  </section>
+)}
+<style>
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2.5rem, 5.2vw, 6rem);
+    margin-bottom: clamp(3rem, 5.6vw, 6rem);
+  }
+  .figures > :global(:only-child) {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 58rem;
+  }
+  @media (max-width: 860px) {
+    .figures {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

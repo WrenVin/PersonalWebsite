@@ -1,11 +1,11 @@
 ---
 interface Props {
-  kind: "land" | "racks";
+  kind: "land";
 }
 const { kind } = Astro.props;
 ---
 
-{kind === "land" ? (
+{kind === "land" && (
   <figure class="chart">
     <figcaption>Share of land in downtown Houston</figcaption>
     {[
@@ -23,25 +23,6 @@ const { kind } = Astro.props;
         </div>
       </div>
     ))}
-  </figure>
-) : (
-  <figure class="chart">
-    <figcaption>Bike parking at the University of Houston</figcaption>
-    <svg
-      viewBox="0 0 516 234"
-      aria-hidden="true"
-      stroke-width="3.6"
-      stroke="currentColor"
-      fill="none"
-    >
-      {Array.from({ length: 74 }, (_, i) => (
-        <path
-          transform={"translate(" + ((i % 13) * 40 + 3) + " " + (Math.floor(i / 13) * 40 + 2) + ")"}
-          d="M0 28h10 M5 28V11a10.5 10.5 0 0 1 21 0v17m-5 0h10"
-        />
-      ))}
-    </svg>
-    <p>Each symbol represents one of the 74 locations surveyed.</p>
   </figure>
 )}
 <style>
@@ -64,7 +45,8 @@ const { kind } = Astro.props;
     align-items: baseline;
   }
   span {
-    font: 500 0.98rem var(--mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
   .bar {
     background: #e2e2da;
@@ -75,18 +57,9 @@ const { kind } = Astro.props;
     height: 1.25rem;
   }
   .row:nth-child(3) .bar div {
-    background: #365990;
+    background: var(--blue);
   }
   .row:nth-child(4) .bar div {
     background: #888a82;
-  }
-  svg {
-    width: 100%;
-    color: var(--red);
-  }
-  p {
-    font-size: 0.94rem;
-    color: var(--soft);
-    margin-top: 1.1rem;
   }
 </style>
