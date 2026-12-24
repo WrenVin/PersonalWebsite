@@ -110,6 +110,11 @@ const pct = (v: number) => `${(100 * v) / max}%`;
     max-width: none;
     line-height: 1.35;
   }
+  .name span {
+    position: relative;
+    z-index: 2;
+    background: var(--paper);
+  }
   .value {
     flex: none;
     font-weight: 600;

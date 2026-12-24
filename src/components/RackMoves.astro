@@ -1,0 +1,157 @@
+---
+// The November 12, 2026 count, from Table 2 of the proposal. `gap` is spaces needed
+// to stay at or under 85% full, minus the spaces there now. Positions use the same
+// metre grid as RackMap. Moves are illustrative.
+const sites = [
+  { id: "library", name: "Library", x: 845, y: 612, gap: 30, tx: 845, ty: 664, anchor: "middle" },
+  { id: "hoffman", name: "Hoffman Hall", x: 784, y: 554, gap: 3, tx: 786, ty: 530, anchor: "middle" },
+  { id: "cbb", name: "CBB, north side", x: 1038, y: 550, gap: 10, tx: 1012, ty: 556, anchor: "end" },
+  { id: "pad", name: "Melcher and CBB", x: 1115, y: 572, gap: 17, tx: 1146, ty: 578, anchor: "start" },
+  { id: "melcher", name: "Melcher, south", x: 1103, y: 656, gap: -16, tx: 1133, ty: 662, anchor: "start" },
+  { id: "center", name: "Student Center North", x: 1021, y: 652, gap: -37, tx: 1021, ty: 706, anchor: "middle" },
+  { id: "engineering", name: "Engineering", x: 1065, y: 438, gap: -36, tx: 1108, ty: 444, anchor: "start" },
+];
+const radius = (gap: number) => 5.6 * Math.sqrt(Math.abs(gap)) + 3;
+const at = (id: string) => sites.find((s) => s.id === id)!;
+const moves = [
+  { from: "center", to: "library", bend: -8 },
+  { from: "center", to: "hoffman", bend: 27 },
+  { from: "melcher", to: "pad", bend: 0 },
+  { from: "engineering", to: "cbb", bend: 14 },
+  { from: "engineering", to: "pad", bend: -14 },
+].map(({ from, to, bend }) => {
+  const a = at(from);
+  const b = at(to);
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  const cx = (a.x + b.x) / 2 - ((b.y - a.y) / len) * bend * 2;
+  const cy = (a.y + b.y) / 2 + ((b.x - a.x) / len) * bend * 2;
+  // Trim both ends so the line stops outside each circle.
+  const trim = (p: typeof a, extra: number) => {
+    const d = Math.hypot(cx - p.x, cy - p.y);
+    const k = (radius(p.gap) + extra) / d;
+    return `${(p.x + (cx - p.x) * k).toFixed(1)} ${(p.y + (cy - p.y) * k).toFixed(1)}`;
+  };
+  return `M${trim(a, 3)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${trim(b, 11)}`;
+});
+---
+
+<figure class="moves">
+  <h3>The spaces already exist nearby</h3>
+  <p class="keys">
+    <span class="k short">Spaces short</span>
+    <span class="k spare">Spaces to spare</span>
+  </p>
+  <svg
+    viewBox="712 385 604 345"
+    role="img"
+    aria-label="Map of central campus on November 12, 2026. Spaces short: Library 30, Melcher Hall and Classroom and Business Building 17, north side of the Classroom and Business Building 10, Hoffman Hall 3. Spaces to spare: Student Center North 37, Engineering 36, south side of Melcher Hall 16. Arrows show how spare racks could cover each shortage."
+  >
+    <defs>
+      <marker id="tip" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0 0 10 5 0 10z" />
+      </marker>
+    </defs>
+    <image href="/maps/campus.svg" width="1370" height="1200" />
+    {moves.map((d) => <path class="move" d={d} marker-end="url(#tip)" />)}
+    {sites.map((s) => (
+      <g class={s.gap > 0 ? "short" : "spare"}>
+        <circle cx={s.x} cy={s.y} r={radius(s.gap).toFixed(1)} />
+        <text class="n" x={s.x} y={s.y + 5} text-anchor="middle">{Math.abs(s.gap)}</text>
+        <text class="name" x={s.tx} y={s.ty} text-anchor={s.anchor}>{s.name}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption>
+    On November 12, 2026, four sites needed 60 more spaces to stay at or below 85% full. Three others had
+    89 to spare, each about 400 feet or less from a crowded site. The arrows show one way to cover the
+    shortage. CBB is the Classroom and Business Building. Buildings © <a class="text-link" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+  </figcaption>
+</figure>
+<style>
+  .moves {
+    min-width: 0;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line);
+    container-type: inline-size;
+  }
+  h3 {
+    font-size: clamp(1.45rem, 1.95vw, 2rem);
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+    max-width: 26ch;
+  }
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.4rem;
+    margin-top: 0.85rem;
+    max-width: none;
+    font-size: 0.91rem;
+    color: var(--soft);
+  }
+  .k::before {
+    content: "";
+    display: inline-block;
+    width: 0.85rem;
+    height: 0.85rem;
+    margin-right: 0.45rem;
+    border-radius: 50%;
+    vertical-align: -0.08em;
+    background: var(--tone);
+  }
+  .short {
+    --tone: var(--red);
+  }
+  .spare {
+    --tone: var(--blue);
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    margin-top: 1.4rem;
+    background: #f1f1ea;
+    box-shadow: inset 0 0 0 1px #33302838;
+  }
+  circle {
+    fill: var(--tone);
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  .move {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.4;
+  }
+  marker path {
+    fill: var(--ink);
+  }
+  text {
+    font: 600 14px var(--sans);
+    fill: var(--ink);
+  }
+  .n {
+    fill: #fff;
+    font-size: 15px;
+  }
+  .name {
+    stroke: #f1f1ea;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+  figcaption {
+    margin-top: 1.25rem;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    color: var(--soft);
+    max-width: 62ch;
+  }
+  @container (max-width: 480px) {
+    .name {
+      font-size: 19px;
+    }
+    .n {
+      font-size: 17px;
+    }
+  }
+</style>

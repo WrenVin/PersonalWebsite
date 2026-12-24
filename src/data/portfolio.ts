@@ -27,7 +27,7 @@ export const selection = [
   {
     slug: "campus-bike-parking",
     caption:
-      "I counted every bike rack at the University of Houston. One in five spaces was in use, while racks at the library and classroom buildings overflowed.",
+      "I counted every bike rack at the University of Houston. One in five spaces was in use, while racks at the library and classroom buildings overflowed. I proposed moving racks before buying more.",
     cover: "",
     crop: "racks",
   },

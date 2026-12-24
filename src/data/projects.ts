@@ -184,26 +184,36 @@ Those figures count only the ground beneath each parking garage. A separate 3D v
     tool: 'ArcGIS Field Maps',
     date: 'Oct 2025 – Dec 2026',
     summary:
-      'A count of every bike rack at the University of Houston found one in five spaces in use, while racks at the library and classroom buildings overflowed.',
+      'A count of every bike rack at the University of Houston found one in five spaces in use, while racks at the library and classroom buildings overflowed. I proposed moving racks before buying more.',
     description: `One Thursday in October 2025, I walked to all 74 bike racks on campus between noon and 2 p.m. and counted what was parked there. The racks held 443 bikes and scooters in 2,248 spaces.
 
 Six racks were at or over capacity. All of them were small racks at the library or a classroom building. Thirteen others were empty. Residence halls hold more than half of the spaces on campus, and 13% of those were in use.
 
 In November 2026, I returned to the core of campus. Five sites appeared in both counts. The library went from 30 bikes and scooters to 46 in the same 25 spaces. Across the five sites, the total rose from 78 to 136, and the share that were scooters rose from 62% to 85%.
 
-For a Data & Society course, I turned the counts into a proposal to move existing racks to the places where people already park. It calls for 12 counts of every rack, day and night, before anything moves. Two midday counts show a pattern, but they cannot show how full the residence hall racks get overnight.`,
+To see when parking matters most, I estimated how many students are in each building every 15 minutes, using 3,389 class sections from the Fall 2026 schedule. The Tuesday and Thursday peak comes at 11:30 a.m., with about 11,500 students in class. The schedule did a poor job of predicting which racks fill up, so the proposal uses it to time the counts and relies on the counts themselves to decide which racks to move.
+
+I wrote the project as a proposal to UH Parking and Transportation Services for a Data & Society course, and presented it in December 2026 to classmates playing the university’s micromobility task force. It asks for $2,880 to pay a student worker. They would count every rack 12 times, day and night, in spring 2027. Racks would move over the summer, and a second round of counts in the fall would show whether it worked.
+
+The evidence so far is two midday counts by one person. They show a pattern, but they cannot show how full the residence hall racks get overnight. The university has not funded the study.`,
     highlights: [
       'Counted bikes and scooters at 74 racks with ArcGIS Field Maps on a weekday between noon and 2 p.m.',
       'Found 443 bikes and scooters in 2,248 spaces, with six racks at or over capacity and 13 empty.',
       'Recounted five sites a year later and found 74% more bikes and scooters.',
-      'Proposed a method for deciding which racks to move, based on peak demand and an 85% occupancy target.',
+      'Estimated students in 46 buildings every 15 minutes from 3,389 class sections.',
+      'Proposed a $2,880 study to decide which racks to move, based on peak demand and an 85% occupancy target.',
     ],
     stat: { value: '20%', label: 'of 2,248 spaces were in use when six racks were full or overflowing' },
+    links: [
+      { href: '/research/enough-racks-proposal.pdf', label: 'Read the proposal (PDF)' },
+      { href: '/research/enough-racks-slides.pdf', label: 'See the slides (PDF)' },
+    ],
     images: [
       { src: '/images/projects/campus-library-rack.jpg', alt: 'Scooters and bikes parked at the M.D. Anderson Library on November 12, 2026.' },
       { src: '/images/projects/campus-railing-scooters.jpg', alt: 'Scooters locked to a stair railing at the Classroom and Business Building on November 12, 2026. This entrance has no rack.' },
+      { src: '/images/projects/campus-melcher-rack.jpg', alt: 'The rack between Melcher Hall and the Classroom and Business Building on November 12, 2026, with 48 bikes and scooters in 40 spaces.' },
     ],
-    tags: ['Field Research', 'Survey Design', 'Python', 'Campus Planning'],
+    tags: ['Field Research', 'Survey Design', 'Python', 'OpenStreetMap', 'Campus Planning'],
     featured: true,
   },
   {

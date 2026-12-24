@@ -3,6 +3,7 @@
 // named beside it.
 import Bars from "./Bars.astro";
 import Concentration from "./Concentration.astro";
+import RackMoves from "./RackMoves.astro";
 interface Props {
   slug: string;
 }
@@ -69,7 +70,7 @@ const reach = [
 {slug === "campus-bike-parking" && (
   <section class="figures" aria-label="Findings">
     <Bars
-      title="A year later, the full racks were fuller"
+      title="A year later, the busiest racks were busier"
       key1="November 12, 2026"
       key2="October 30, 2025"
       max={200}
@@ -86,6 +87,7 @@ const reach = [
       Share of spaces in use at the five sites counted both years, on Thursdays around midday.
       Engineering had 34 spaces in the first count and 40 in the second.
     </Bars>
+    <RackMoves />
   </section>
 )}
 <style>

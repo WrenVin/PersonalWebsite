@@ -16,7 +16,7 @@ Run `npm ci`, then `npm run dev`. Use `npm run build` to generate the static sit
 
 ## Charts
 
-Project charts are in `src/components/Figures.astro`, with the source of each number beside it. The campus map in `src/components/RackMap.astro` draws `src/data/racks.json`, the October 30, 2025 count of all 74 racks. Rack positions are meters from the northwest corner of a 1,370 × 1,200 m map centered near 29.7208, -95.3412. `public/maps/campus.svg` holds the building outlines, © OpenStreetMap contributors.
+Project charts are in `src/components/Figures.astro`, with the source of each number beside it. The campus map in `src/components/RackMap.astro` draws `src/data/racks.json`, the October 30, 2025 count of all 74 racks. Rack positions are meters from the northwest corner of a 1,370 × 1,200 m map centered near 29.7208, -95.3412. `public/maps/campus.svg` holds the building outlines, © OpenStreetMap contributors. `src/components/RackMoves.astro` draws the November 12, 2026 shortages from Table 2 of `public/research/enough-racks-proposal.pdf`.
 
 ## Houston maps
 
